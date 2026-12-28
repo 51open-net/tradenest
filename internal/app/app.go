@@ -8,6 +8,7 @@ import (
 	"github.com/samber/do/v2"
 
 	"github.com/51open-net/tradenest/internal/config"
+	tradeservice "github.com/51open-net/tradenest/internal/module/trade/service"
 	userservice "github.com/51open-net/tradenest/internal/module/user/service"
 	"github.com/51open-net/tradenest/internal/server"
 )
@@ -40,6 +41,7 @@ func New(cfg config.Config, _ BuildInfo, logger *slog.Logger) (app *App, err err
 
 	// service 注册
 	do.Provide(injector, userservice.New)
+	do.Provide(injector, tradeservice.New)
 
 	handler, err := server.Route(injector, logger.With("server", "admin"))
 	if err != nil {

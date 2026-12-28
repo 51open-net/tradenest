@@ -1,0 +1,51 @@
+syntax = "proto3";
+
+package tradenest.trade.v1;
+
+option go_package = "github.com/51open-net/tradenest/pkg/gen/trade/v1;tradev1";
+
+service TradeService {
+  rpc ImportTrades(ImportTradesRequest) returns (ImportTradesResponse);
+  rpc ListTrades(ListTradesRequest) returns (ListTradesResponse);
+}
+
+message ImportTradesRequest {
+  string source = 1;
+  bytes file = 2;
+  bool confirm = 3;
+}
+
+message ImportTradesResponse {
+  int32 eligible = 1;
+  int32 skipped = 2;
+  int32 imported = 3;
+  repeated Trade preview = 4;
+}
+
+message ListTradesRequest {
+  int32 page = 1;
+  string symbol = 2;
+  string action = 3;
+  int32 page_size = 4;
+}
+
+message ListTradesResponse {
+  repeated Trade records = 1;
+  int64 total = 2;
+  int32 page = 3;
+  int32 page_size = 4;
+}
+
+message Trade {
+  int64 id = 1;
+  string symbol = 2;
+  string name = 3;
+  string action = 4;
+  string price = 5;
+  int64 quantity = 6;
+  string traded_at = 7;
+  string market = 8;
+  string currency = 9;
+  string source = 10;
+  string time_zone = 11;
+}

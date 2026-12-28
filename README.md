@@ -2,7 +2,7 @@
 
 TradeNest 是一个股票交易复盘工具，帮助股民记录买入、卖出、加仓和减仓，计算胜率、盈亏比与最大回撤，并分析股票、行业和策略的收益表现。
 
-当前仓库包含可运行的 Go Web 服务骨架，后续业务模块会按领域逐步接入交易记录、统计分析和 AI 复盘能力。
+当前仓库包含 Go Web 服务、用户认证和交易记录模块。`internal/module/trade` 提供按用户隔离的交易增删改查，支持按股票和交易动作筛选，按成交时间倒序分页。成交价使用十进制字符串，最多保留四位小数，成交数量为正整数。
 
 ## 目录结构
 
@@ -29,6 +29,7 @@ go mod tidy
 make web-install
 make web-build
 make test
+go run ./cmd db migrate
 go run ./cmd user create alice
 make run
 ```
@@ -47,6 +48,14 @@ make generate
 
 登录接口使用 Connect 协议，服务定义是 `tradenest.auth.v1.AuthService`，包括 `Login`、`Logout` 和 `CurrentSession` 三个 unary RPC。
 
+### 导入富途牛牛交易记录
+
+登录后台，进入「交易记录 → 导入交易记录」，选择「富途牛牛」，上传导出的交易历史 CSV。支持带 BOM 的 UTF-16 制表符文件及 UTF-8 文件，单次最多 2 MB、10,000 条订单。预览显示前五笔可导入订单，确认后整批写入当前账户。
+
+- 按「已成交」数量记录买入和卖出，跳过零成交订单。文件中的订单价格和下单时间可能与实际成交均价和成交时刻不同。列表按文件标注的市场时区显示。
+- 文件没有独立订单号。系统按用户、来源、市场、币种、代码、方向、下单时间、订单价格、已成交数量和同一文件内相同记录的出现次序去重。同一订单的成交数量或价格发生变化时会被视为新记录。
+- 交易接口为 `tradenest.trade.v1.TradeService` 的 `ImportTrades` 和 `ListTrades`，都需要有效登录会话。`ImportTrades` 默认只预览，传入 `confirm=true` 才会保存。
+
 ### 自动建表
 
 先创建 MySQL 数据库并配置 `[database]`，然后在项目根目录执行以下命令。
@@ -55,7 +64,7 @@ make generate
 go run ./cmd db migrate --config configs/config.toml
 ```
 
-命令使用 GORM AutoMigrate 创建缺失的用户表 `user_users` 和会话表 `user_sessions`。
+命令使用 GORM AutoMigrate 创建缺失的用户表 `user_users`、会话表 `user_sessions` 和交易表 `trade_records`。
 可重复执行，已有表的字段和索引可能会随模型变更而更新。执行时无需启动 HTTP 服务，也不会创建用户。
 
 ### 新增用户

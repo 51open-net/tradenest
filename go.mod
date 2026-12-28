@@ -15,6 +15,7 @@ require (
 	golang.org/x/crypto v0.24.0
 	golang.org/x/sync v0.11.0
 	golang.org/x/term v0.21.0
+	golang.org/x/text v0.22.0
 	google.golang.org/protobuf v1.36.11
 	gorm.io/driver/mysql v1.6.0
 	gorm.io/gorm v1.31.2
@@ -32,7 +33,6 @@ require (
 	github.com/silenceper/log v0.0.0-20171204144354-e5ac7fa8a76a // indirect
 	github.com/spf13/pflag v1.0.9 // indirect
 	golang.org/x/sys v0.21.0 // indirect
-	golang.org/x/text v0.22.0 // indirect
 	gopkg.in/yaml.v1 v1.0.0-20140924161607-9f9df34309c0 // indirect
 )
 

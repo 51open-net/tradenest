@@ -14,10 +14,12 @@ import (
 	"github.com/samber/do/v2"
 
 	"github.com/51open-net/tradenest/internal/config"
+	"github.com/51open-net/tradenest/internal/module/trade"
 	"github.com/51open-net/tradenest/internal/module/user"
 	"github.com/51open-net/tradenest/internal/server/middleware"
 	transportv1 "github.com/51open-net/tradenest/internal/transport/v1"
 	"github.com/51open-net/tradenest/pkg/gen/auth/v1/authv1connect"
+	"github.com/51open-net/tradenest/pkg/gen/trade/v1/tradev1connect"
 )
 
 func Route(i do.Injector, logger *slog.Logger) (http.Handler, error) {
@@ -36,10 +38,13 @@ func Route(i do.Injector, logger *slog.Logger) (http.Handler, error) {
 		_, _ = w.Write([]byte("ok\n"))
 	})
 
-	mux.Handle("/", web)
+	if web != nil {
+		mux.Handle("/", web)
+	}
 
 	connectServer := connect.NewServer()
 	authv1connect.RegisterAuthServiceHandler(connectServer, transportv1.NewAuthService(userService))
+	tradev1connect.RegisterTradeServiceHandler(connectServer, transportv1.NewTradeService(userService, do.MustInvoke[trade.Service](i)))
 	connecthttp.Mount(mux, connectServer)
 
 	return middleware.Wrap(logger, mux), nil

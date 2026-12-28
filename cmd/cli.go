@@ -14,6 +14,7 @@ import (
 	"gorm.io/gorm/logger"
 
 	"github.com/51open-net/tradenest/internal/config"
+	tradedao "github.com/51open-net/tradenest/internal/module/trade/dao"
 	"github.com/51open-net/tradenest/internal/module/user/dao"
 	"github.com/51open-net/tradenest/internal/module/user/model"
 	userservice "github.com/51open-net/tradenest/internal/module/user/service"
@@ -171,6 +172,16 @@ func (c *cliApp) Shutdown() error {
 }
 
 func (c *cliApp) Migrate(ctx context.Context) error {
+	if err := c.migrateUsers(ctx); err != nil {
+		return err
+	}
+	if err := tradedao.Migrate(c.database.DB.WithContext(ctx)); err != nil {
+		return fmt.Errorf("migrate trade tables: %w", err)
+	}
+	return nil
+}
+
+func (c *cliApp) migrateUsers(ctx context.Context) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
@@ -181,7 +192,7 @@ func (c *cliApp) Migrate(ctx context.Context) error {
 }
 
 func (c *cliApp) CreateUser(ctx context.Context, account *model.User) error {
-	if err := c.Migrate(ctx); err != nil {
+	if err := c.migrateUsers(ctx); err != nil {
 		return err
 	}
 	conn := c.database.DB.WithContext(ctx)

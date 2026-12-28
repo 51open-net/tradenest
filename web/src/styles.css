@@ -73,6 +73,13 @@ button { cursor: pointer; }
 .topbar-avatar { width: 30px; height: 30px; margin-left: 6px; }
 .page-wrap { max-width: 1480px; margin: 0 auto; padding: 38px 42px 56px; }
 .page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 29px; }
+.page-actions { display: flex; flex-wrap: wrap; gap: 10px; flex-shrink: 0; }
+.page-actions .import-button { background: var(--positive); border-color: #146951; box-shadow: 0 3px 7px rgba(25,123,99,.13); }
+.page-actions .import-button:hover { background: #14634f; }
+@media (max-width: 820px) {
+  .page-actions { width: 100%; }
+  .page-actions .primary-button { flex: 1 0 auto; }
+}
 h1, h2, h3, p { margin: 0; }
 h1 { margin-top: 7px; color: var(--ink); font-size: 29px; font-weight: 690; letter-spacing: -.025em; }
 .page-heading p { margin-top: 8px; color: var(--muted); font-size: 13px; }
