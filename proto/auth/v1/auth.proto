@@ -1,0 +1,34 @@
+syntax = "proto3";
+
+package tradenest.auth.v1;
+
+option go_package = "github.com/51open-net/tradenest/pkg/gen/auth/v1;authv1";
+
+service AuthService {
+  rpc Login(LoginRequest) returns (LoginResponse);
+  rpc Logout(LogoutRequest) returns (LogoutResponse);
+  rpc CurrentSession(CurrentSessionRequest) returns (CurrentSessionResponse);
+}
+
+message LoginRequest {
+  string username = 1;
+  string password = 2;
+}
+
+message LoginResponse {
+  User user = 1;
+}
+
+message LogoutRequest {}
+
+message LogoutResponse {}
+
+message CurrentSessionRequest {}
+
+message CurrentSessionResponse {
+  User user = 1;
+}
+
+message User {
+  string username = 1;
+}

@@ -1,0 +1,19 @@
+services:
+  tradenest:
+    build:
+      target: development
+    image: tradenest:dev
+    command: ["go", "tool", "gowatch"]
+    restart: "no"
+    read_only: false
+    environment:
+      TRADENEST_ADMIN_HOST: 0.0.0.0
+      TRADENEST_WEB_STATIC_DIR: ""
+    volumes:
+      - ..:/src
+      - go-mod-cache:/go/pkg/mod
+      - go-build-cache:/root/.cache/go-build
+
+volumes:
+  go-mod-cache:
+  go-build-cache:

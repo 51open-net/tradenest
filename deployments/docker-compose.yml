@@ -1,0 +1,29 @@
+name: tradenest
+
+services:
+  tradenest:
+    build:
+      context: ..
+      dockerfile: deployments/Dockerfile
+    image: tradenest:local
+    restart: unless-stopped
+    init: true
+    command: ["serve", "--config", "/etc/tradenest/config.toml"]
+    environment:
+      TRADENEST_ADMIN_HOST: 0.0.0.0
+      TRADENEST_AUTH_USERNAME: ${TRADENEST_AUTH_USERNAME:-admin}
+      TRADENEST_AUTH_PASSWORD: ${TRADENEST_AUTH_PASSWORD:-tradenest}
+      TRADENEST_WEB_STATIC_DIR: /usr/share/tradenest/web
+    ports:
+      - "${TRADENEST_PORT:-8080}:8080"
+    volumes:
+      - ../configs/config.toml:/etc/tradenest/config.toml:ro
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--spider", "http://127.0.0.1:8080/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 10s

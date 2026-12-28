@@ -1,0 +1,17 @@
+appname: "tradenest"
+build_pkg: "./cmd"
+output: "./tradenest"
+run_cmd: "./tradenest"
+cmd_args:
+  - "serve"
+  - "--config"
+  - "configs/config.toml"
+watch_exts:
+  - .go
+  - .toml
+  - .env
+excluded_paths:
+  - web
+  - data
+vendor_watch: false
+log_level: "info"
