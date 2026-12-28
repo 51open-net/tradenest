@@ -111,6 +111,21 @@ func (mr *MockTradeDAOMockRecorder) FindOne(arg0, arg1 interface{}, arg2 ...inte
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "FindOne", reflect.TypeOf((*MockTradeDAO)(nil).FindOne), varargs...)
 }
 
+// ListBrokers mocks base method.
+func (m *MockTradeDAO) ListBrokers(arg0 context.Context, arg1 int64) ([]model.Broker, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListBrokers", arg0, arg1)
+	ret0, _ := ret[0].([]model.Broker)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListBrokers indicates an expected call of ListBrokers.
+func (mr *MockTradeDAOMockRecorder) ListBrokers(arg0, arg1 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListBrokers", reflect.TypeOf((*MockTradeDAO)(nil).ListBrokers), arg0, arg1)
+}
+
 // Record mocks base method.
 func (m *MockTradeDAO) Record(arg0 context.Context, arg1 []*model.Trade) (int64, error) {
 	m.ctrl.T.Helper()

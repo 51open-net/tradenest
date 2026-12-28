@@ -32,6 +32,9 @@ func TestFutuImport(t *testing.T) {
 		t.Fatalf("preview = %+v, %v", preview, err)
 	}
 	hk, other, us := preview.Preview[0], preview.Preview[1], preview.Preview[2]
+	if hk.Broker != model.FutuBroker || us.Broker != model.FutuBroker {
+		t.Fatal("Futu broker missing")
+	}
 	if hk.UserID != 7 || hk.Symbol != "00123" || hk.Action != model.ActionBuy || hk.Quantity != 1000 || hk.Price != "1002.5000" || hk.Currency != "港元" || hk.TradedAt.UTC().Format(time.TimeOnly) != "05:30:00" {
 		t.Fatalf("unexpected HK order: %+v", hk)
 	}

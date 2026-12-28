@@ -3,20 +3,20 @@ import { ref } from 'vue'
 import { Check, X } from '@lucide/vue'
 import { request } from './tradeApi'
 
-const emit = defineEmits<{ saved: [symbol: string] }>()
+const emit = defineEmits<{ saved: [symbol: string, broker: string] }>()
 const dialog = ref<HTMLDialogElement>()
 const busy = ref(false)
 const error = ref('')
 const trade = ref(initialTrade())
 
-function initialTrade() {
+function initialTrade(broker = '') {
   const now = new Date()
   const tradedAt = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 19)
-  return { symbol: '', name: '', assetType: 'stock', currency: 'CNY', action: 'buy', price: '', quantity: '', strategy: '趋势跟随', tradedAt }
+  return { broker, symbol: '', name: '', assetType: 'stock', currency: 'CNY', action: 'buy', price: '', quantity: '', strategy: '趋势跟随', tradedAt }
 }
 
-function open() {
-  trade.value = initialTrade()
+function open(broker = '') {
+  trade.value = initialTrade(broker)
   error.value = ''
   dialog.value?.showModal()
 }
@@ -36,7 +36,7 @@ async function save() {
   try {
     await request('CreateTrade', { ...d, tradedAt: new Date(d.tradedAt).toISOString() })
     dialog.value?.close()
-    emit('saved', d.symbol)
+    emit('saved', d.symbol, d.broker || '未指定')
   } catch (e) {
     error.value = e instanceof Error ? e.message : '交易保存失败'
   } finally {
@@ -61,6 +61,7 @@ async function save() {
         <label>交易策略<select v-model="trade.strategy"><option>趋势跟随</option><option>价值回归</option><option>消息博弈</option><option>其他</option></select></label>
         <label>成交价格<input v-model.trim="trade.price" required inputmode="decimal" placeholder="0.00" /></label>
         <label>成交数量（{{ trade.assetType === 'stock' ? '股' : '份' }}）<input v-model.trim="trade.quantity" required inputmode="numeric" placeholder="正整数" /></label>
+        <label class="time">券商<input v-model.trim="trade.broker" maxlength="64" list="broker-options" placeholder="选择或输入券商名称" /></label>
         <label class="time">成交时间<input v-model="trade.tradedAt" required type="datetime-local" step="1" /></label>
       </fieldset>
       <p v-if="error" role="alert">{{ error }}</p>

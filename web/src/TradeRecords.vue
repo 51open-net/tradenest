@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
 import { request } from './tradeApi'
+import { useBrokers } from './brokers'
 import { Check, ChevronLeft, ChevronRight, FileSpreadsheet, ReceiptText, Search, Upload, X } from '@lucide/vue'
 
 type Trade = {
+  broker: string
   id: string
   name?: string
   symbol: string
@@ -34,6 +36,8 @@ const pageNumbers = computed(() => {
 const symbol = ref('')
 let appliedSymbol = ''
 const action = ref('')
+const broker = defineModel<string>('broker', { default: '' })
+const { brokers, load: reloadBrokers } = useBrokers()
 const loading = ref(false)
 const listError = ref('')
 const notice = ref('')
@@ -52,7 +56,7 @@ async function load(target = 1, query = symbol.value.trim()) {
   listError.value = ''
   try {
     const result = await request<{ records?: Trade[]; page: number; pageSize: number; total?: string }>('ListTrades', {
-      page: target, pageSize: pageSize.value, symbol: query, action: action.value,
+      page: target, pageSize: pageSize.value, symbol: query, action: action.value, broker: broker.value,
     })
     rows.value = result.records || []
     page.value = result.page
@@ -126,6 +130,9 @@ async function confirmImport() {
     dialog.value?.close()
     symbol.value = ''
     action.value = ''
+    broker.value = ''
+    await nextTick()
+    void reloadBrokers()
     await load()
   } catch (error) {
     importError.value = error instanceof Error ? error.message : '导入失败'
@@ -143,6 +150,10 @@ async function confirmImport() {
           <input v-model="symbol" type="search" aria-label="证券代码" placeholder="输入完整证券代码" :disabled="loading" @search="load()" />
           <button class="icon-button" aria-label="搜索证券" :disabled="loading"><Search :size="16" /></button>
         </div>
+        <select v-model="broker" class="secondary-button" aria-label="筛选券商" :disabled="loading" @change="nextTick(() => load())">
+          <option value="">全部券商</option>
+          <option v-for="row in brokers" :key="row.name">{{ row.name }}</option>
+        </select>
         <select v-model="action" class="secondary-button" aria-label="交易动作" :disabled="loading" @change="load()">
           <option value="">全部动作</option>
           <option v-for="(label, key) in actions" :key="key" :value="key">{{ label }}</option>
@@ -159,14 +170,15 @@ async function confirmImport() {
     <div v-else-if="loading && !rows.length" class="empty-table" role="status">正在加载交易记录…</div>
     <div v-else-if="!rows.length" class="empty-table">
       <ReceiptText :size="30" />
-      <h2>{{ symbol || action || page > 1 ? '没有更多匹配记录' : '暂无交易记录' }}</h2>
+      <h2>{{ symbol || action || broker || page > 1 ? '没有更多匹配记录' : '暂无交易记录' }}</h2>
     </div>
     <div v-else class="scroll">
       <table>
-        <thead><tr><th>证券</th><th>类型</th><th>市场</th><th>动作</th><th class="number">价格</th><th class="number">已成交</th><th>时间</th><th>数据来源</th></tr></thead>
+        <thead><tr><th>证券</th><th>券商</th><th>类型</th><th>市场</th><th>动作</th><th class="number">价格</th><th class="number">已成交</th><th>时间</th><th>数据来源</th></tr></thead>
         <tbody>
           <tr v-for="row in rows" :key="row.id">
             <td><strong>{{ row.name || row.symbol }}</strong><small v-if="row.name">{{ row.symbol }}</small></td>
+            <td class="broker-name">{{ row.broker }}</td>
             <td>{{ types[row.assetType || ''] || '－' }}</td>
             <td>{{ row.market || '－' }}</td>
             <td :class="['buy','add'].includes(row.action) ? 'buy' : 'sell'">{{ actions[row.action] }}</td>
@@ -237,7 +249,8 @@ async function confirmImport() {
 .records, .import { color: var(--ink); font-size: 13px; min-width: 0; }
 .filters, .notice, .paging { display: flex; align-items: center; gap: 10px; }
 .filters { min-width: 0; }
-.filters select { height: 36px; }
+.filters select { height: 36px; max-width: 175px; }
+.broker-name { max-width: 160px; white-space: normal; overflow-wrap: anywhere; }
 .filters .search-field { min-width: 0; flex: 1; padding-right: 3px; }
 .search-field input { min-width: 0; }
 .paging { flex-wrap: wrap; justify-content: flex-end; margin-top: 16px; font-size: 12px; color: #52655f; font-variant-numeric: tabular-nums; }
@@ -268,6 +281,8 @@ caption { text-align: left; margin: 10px 0 2px; }
 @media (max-width: 560px) {
   .page-buttons { width: 100%; justify-content: center; }
   .import { padding: 15px; }
-  .filters select { width: 100px; }
+  .filters { flex-wrap: wrap; }
+  .filters .search-field { flex-basis: 100%; }
+  .filters select { flex: 1; min-width: 0; }
 }
 </style>

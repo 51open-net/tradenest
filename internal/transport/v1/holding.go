@@ -19,7 +19,7 @@ func holdingError(err error) error {
 	case errors.Is(err, trade.ErrHoldingNotFound):
 		return connect.NewError(connect.CodeNotFound, "持仓不存在，请刷新后重试")
 	case errors.Is(err, trade.ErrDuplicateHolding):
-		return connect.NewError(connect.CodeAlreadyExists, "该类型、代码和币种的持仓已存在，请编辑已有持仓")
+		return connect.NewError(connect.CodeAlreadyExists, "该券商下已有相同类型、代码和币种的持仓，请编辑已有持仓")
 	default:
 		return connect.NewError(connect.CodeInternal, "持仓操作失败，请稍后重试")
 	}
@@ -37,7 +37,8 @@ func (s *TradeService) ListHoldings(ctx context.Context, _ *tradev1.ListHoldings
 	resp := &tradev1.ListHoldingsResponse{}
 	for _, row := range rows {
 		h := &tradev1.Holding{
-			Id: row.ID, AssetType: row.AssetType, Symbol: row.Symbol, Name: row.Name,
+			Broker: row.Broker,
+			Id:     row.ID, AssetType: row.AssetType, Symbol: row.Symbol, Name: row.Name,
 			Currency: row.Currency, Quantity: row.Quantity, CostPrice: row.CostPrice,
 		}
 		if row.CurrentPrice != nil {
@@ -55,6 +56,7 @@ func (s *TradeService) SaveHolding(ctx context.Context, req *tradev1.SaveHolding
 		return nil, err
 	}
 	d := model.Holding{
+		Broker:    req.GetBroker(),
 		AssetType: req.GetAssetType(), Symbol: req.GetSymbol(), Name: req.GetName(),
 		Currency: req.GetCurrency(), Quantity: req.GetQuantity(), CostPrice: req.GetCostPrice(),
 	}

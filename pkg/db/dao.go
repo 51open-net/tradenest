@@ -24,6 +24,21 @@ func (d *BaseDAO[T, _]) Create(ctx context.Context, m *T, opts ...Option) error 
 	return tx.Create(m).Error
 }
 
+// CreateInBatches inserts rows with the same options applied to each batch.
+func (d *BaseDAO[T, _]) CreateInBatches(ctx context.Context, rows []T, size int, opts ...Option) error {
+	if size <= 0 {
+		return gorm.ErrInvalidValue
+	}
+	if len(rows) == 0 {
+		return nil
+	}
+	tx := d.db.WithContext(ctx)
+	for _, opt := range opts {
+		tx = opt(tx)
+	}
+	return tx.CreateInBatches(rows, size).Error
+}
+
 func (d *BaseDAO[T, _]) Save(ctx context.Context, m *T, opts ...Option) error {
 	tx := d.db.WithContext(ctx)
 	for _, opt := range opts {

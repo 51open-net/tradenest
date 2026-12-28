@@ -91,18 +91,23 @@ func holdingCurrency(currency string) string {
 }
 
 func applyHoldings(tx *gorm.DB, records []*model.Trade) error {
-	type key struct{ symbol, currency, assetType string }
+	type key struct{ symbol, currency, assetType, broker string }
 	balances := make(map[key]*model.Holding)
 	userID := records[0].UserID
 	for _, r := range records {
-		k := key{strings.ToUpper(r.Symbol), holdingCurrency(r.Currency), r.AssetType}
-		if k.currency == "" {
-			return fmt.Errorf("%w: %s 币种无法识别", trade.ErrInvalidTrade, k.symbol)
+		currency := holdingCurrency(r.Currency)
+		if currency == "" {
+			return fmt.Errorf("%w: %s 币种无法识别", trade.ErrInvalidTrade, r.Symbol)
 		}
+		symbol, err := model.HoldingSymbol(r.Symbol, currency)
+		if err != nil {
+			return fmt.Errorf("%w: %s %w", trade.ErrInvalidTrade, r.Symbol, err)
+		}
+		k := key{symbol, currency, r.AssetType, r.Broker}
 		h := balances[k]
 		if h == nil {
 			query := tx.Clauses(clause.Locking{Strength: "UPDATE"}).
-				Where("user_id = ? AND symbol = ? AND currency = ?", userID, k.symbol, k.currency)
+				Where("user_id = ? AND symbol = ? AND currency = ? AND broker = ?", userID, k.symbol, k.currency, k.broker)
 			if k.assetType != "" {
 				query = query.Where("asset_type = ?", k.assetType)
 			}
@@ -116,7 +121,7 @@ func applyHoldings(tx *gorm.DB, records []*model.Trade) error {
 				if kind == "" {
 					kind = "stock"
 				}
-				h = &model.Holding{UserID: userID, AssetType: kind, Symbol: k.symbol, Currency: k.currency}
+				h = &model.Holding{UserID: userID, AssetType: kind, Symbol: k.symbol, Currency: k.currency, Broker: k.broker}
 			case 1:
 				h = matches[0]
 			default:
@@ -136,7 +141,7 @@ func applyHoldings(tx *gorm.DB, records []*model.Trade) error {
 				}
 			}
 			// A later purchase in this batch starts a new position of the same type.
-			balances[k] = &model.Holding{UserID: userID, AssetType: h.AssetType, Symbol: k.symbol, Currency: k.currency}
+			balances[k] = &model.Holding{UserID: userID, AssetType: h.AssetType, Symbol: k.symbol, Currency: k.currency, Broker: k.broker}
 		}
 	}
 	for _, h := range balances {

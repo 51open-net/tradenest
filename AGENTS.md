@@ -33,6 +33,36 @@ Keep responsibilities in their existing packages. Put configuration rules in
 `internal/config`, HTTP behavior in `internal/server`, and dependency wiring in
 `internal/app` or `cmd`.
 
+## Module Layout
+
+Follow the same layout for business modules under `internal/module/<name>/`
+as in `user`, `trade`, and `market`.
+
+- Define the `Service` interface, shared errors, and service input and result
+  types in the module root's `service.go`. Define DAO interfaces in `dao.go`.
+  Keep the root package independent of the implementation subpackages.
+- Put persistence models in `model/` and database operations and migrations
+  in `dao/`. DAO constructors return the module's DAO interfaces.
+- Define a focused `<Model>DAO` interface for each persisted model. Put its
+  private implementation and `New<Model>Dao` constructor in `dao/<model>.go`.
+  Keep migration and initialization entry points in `dao/dao.go`.
+- Embed `*db.BaseDAO[model.<Model>, model.<Filter>]` and define typed
+  `db.F[T]` filters beside the models. Reuse common CRUD methods and
+  `db.Option` helpers. Keep custom joins, upserts, and multi-table operations
+  in the owning DAO. Use `BaseDAO.Transaction` for atomic writes and pass
+  the transaction connection to every participating DAO.
+- Put business logic and external provider clients in `service/`. Define the
+  implementation and `New(do.Injector) (<name>.Service, error)` in
+  `service/service.go`. Resolve dependencies there and use DAO interfaces for
+  persistence. Keep tests alongside the implementation they cover.
+- Register service constructors with `do.Provide` in `internal/app`. Resolve
+  the module's `Service` interface for routes and background jobs. Transport
+  handlers accept this interface so tests can inject a mock.
+- Keep `//go:generate mockgen` directives with the interfaces. After changing
+  a contract, run `go generate ./internal/module/<name>` with `mockgen` on
+  PATH. Include the generated `service_mock.go` and `dao_mock.go` in the
+  module root and never edit them by hand.
+
 ## Development Commands
 
 ```bash

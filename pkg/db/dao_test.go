@@ -9,6 +9,7 @@ import (
 
 	"gorm.io/driver/mysql"
 	"gorm.io/gorm"
+	"gorm.io/gorm/clause"
 	"gorm.io/gorm/logger"
 )
 
@@ -17,6 +18,25 @@ type testModel struct{ ID int64 }
 func (testModel) TableName() string { return "test_models" }
 
 type testFilter struct{}
+
+func TestBaseDAOCreateInBatches(t *testing.T) {
+	conn, output := newDryRunDB(t)
+	dao := NewBaseDAO[testModel, testFilter](conn.Session(&gorm.Session{SkipDefaultTransaction: true}))
+	ctx := t.Context()
+	rows := []testModel{{ID: 1}, {ID: 2}, {ID: 3}}
+	if err := dao.CreateInBatches(ctx, rows, 0); err != gorm.ErrInvalidValue {
+		t.Fatalf("invalid batch size: %v", err)
+	}
+	if err := dao.CreateInBatches(ctx, nil, 2); err != nil || output.Len() != 0 {
+		t.Fatalf("empty batch: %v, %s", err, output.String())
+	}
+	if err := dao.CreateInBatches(ctx, rows, 2, WithClauses(clause.OnConflict{DoNothing: true})); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Count(output.String(), "ON DUPLICATE KEY UPDATE") != 2 {
+		t.Fatalf("expected conflict handling on both batches: %s", output.String())
+	}
+}
 
 func TestBaseDAOFindAppliesOptions(t *testing.T) {
 	dbConn, output := newDryRunDB(t)

@@ -1,0 +1,59 @@
+syntax = "proto3";
+
+package tradenest.market.v1;
+
+option go_package = "github.com/51open-net/tradenest/pkg/gen/market/v1;marketv1";
+
+service MarketService {
+  rpc ListWatchlist(ListWatchlistRequest) returns (Watchlist);
+  rpc FollowStock(FollowStockRequest) returns (Watchlist);
+  rpc UnfollowStock(UnfollowStockRequest) returns (Watchlist);
+  rpc RefreshQuotes(RefreshQuotesRequest) returns (Watchlist);
+  rpc PullMinutes(PullMinutesRequest) returns (PullMinutesResponse);
+}
+
+message PullMinutesRequest {
+  // Empty selects all stocks watched by the current user.
+  string symbol = 1;
+  // Inclusive, minute-aligned RFC 3339 timestamps.
+  string start = 2;
+  string end = 3;
+}
+
+message PullMinutesResponse {
+  repeated MinuteResult results = 1;
+}
+
+message MinuteResult {
+  string symbol = 1;
+  int32 count = 2;
+  string first = 3;
+  string last = 4;
+  string error = 5;
+  string source = 6;
+}
+
+message ListWatchlistRequest {}
+message FollowStockRequest { string symbol = 1; }
+message UnfollowStockRequest { string symbol = 1; }
+message RefreshQuotesRequest {}
+
+message Watchlist {
+  repeated Quote quotes = 1;
+  repeated string failed_symbols = 2;
+}
+
+message Quote {
+  string symbol = 1;
+  string name = 2;
+  string currency = 3;
+  string price = 4;
+  string previous_close = 5;
+  string open = 6;
+  string high = 7;
+  string low = 8;
+  string change_percent = 9;
+  int64 volume = 10;
+  // RFC 3339 in the exchange's time zone.
+  string quoted_at = 11;
+}

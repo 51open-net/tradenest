@@ -8,6 +8,7 @@ export default defineConfig({
     port: 5173,
     proxy: {
       '/tradenest.auth.v1.AuthService': { target: 'http://127.0.0.1:8080' },
+      '/tradenest.market.v1.MarketService': { target: 'http://127.0.0.1:8080' },
       '/tradenest.trade.v1.TradeService': { target: 'http://127.0.0.1:8080' },
     },
   },

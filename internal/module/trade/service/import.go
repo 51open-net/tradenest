@@ -197,7 +197,7 @@ func futuOrder(get func(string) string, zones map[string]*time.Location) (*model
 	}
 	record := &model.Trade{
 		Source: trade.SourceFutu, Market: get("市场"), TimeZone: zone,
-		Details: model.Details{Symbol: get("代码"), Name: get("名称"), Currency: get("币种"), Action: action, Price: price, Quantity: quantity, TradedAt: at},
+		Details: model.Details{Broker: model.FutuBroker, Symbol: get("代码"), Name: get("名称"), Currency: get("币种"), Action: action, Price: price, Quantity: quantity, TradedAt: at},
 	}
 	if utf8.RuneCountInString(record.Name) > 128 || utf8.RuneCountInString(record.Market) > 32 || utf8.RuneCountInString(record.Currency) > 16 {
 		return nil, errors.New("名称、市场或币种过长")

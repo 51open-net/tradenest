@@ -17,7 +17,7 @@ fmt:
 
 generate:
 	mkdir -p pkg/gen
-	protoc -I proto --go_out=pkg/gen --go_opt=paths=source_relative --connect-go_out=pkg/gen --connect-go_opt=paths=source_relative proto/auth/v1/auth.proto proto/trade/v1/trade.proto
+	protoc -I proto --go_out=pkg/gen --go_opt=paths=source_relative --connect-go_out=pkg/gen --connect-go_opt=paths=source_relative proto/auth/v1/auth.proto proto/trade/v1/trade.proto proto/market/v1/market.proto
 
 web-install:
 	npm --prefix web install

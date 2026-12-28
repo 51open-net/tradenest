@@ -16,6 +16,7 @@ var (
 )
 
 type ListOptions struct {
+	Broker   string
 	Symbol   string
 	Action   model.Action
 	Page     int64
@@ -42,6 +43,7 @@ type ImportResult struct {
 
 // Service scopes every operation to the authenticated user's ID.
 type Service interface {
+	ListBrokers(ctx context.Context, userID int64) ([]model.Broker, error)
 	ListHoldings(ctx context.Context, userID int64) ([]*model.Holding, error)
 	SaveHolding(ctx context.Context, userID int64, holding model.Holding) (int64, error)
 	DeleteHolding(ctx context.Context, userID, id int64) error

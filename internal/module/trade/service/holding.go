@@ -19,16 +19,21 @@ import (
 var holdingDecimal = regexp.MustCompile(`^[0-9]{1,16}(\.[0-9]{1,6})?$`)
 
 func normalizeHolding(d *model.Holding) error {
-	d.Symbol = strings.ToUpper(strings.TrimSpace(d.Symbol))
+	if err := normalizeBroker(&d.Broker, trade.ErrInvalidHolding); err != nil {
+		return err
+	}
 	d.Name = strings.TrimSpace(d.Name)
 	d.Currency = strings.ToUpper(strings.TrimSpace(d.Currency))
+	symbol, err := model.HoldingSymbol(d.Symbol, d.Currency)
+	if err != nil {
+		return fmt.Errorf("%w: %w", trade.ErrInvalidHolding, err)
+	}
+	d.Symbol = symbol
 	d.Quantity = strings.TrimSpace(d.Quantity)
 	d.CostPrice = strings.TrimSpace(d.CostPrice)
 	switch {
 	case d.AssetType != "stock" && d.AssetType != "fund" && d.AssetType != "etf":
 		return fmt.Errorf("%w: 请选择股票、基金或 ETF", trade.ErrInvalidHolding)
-	case d.Symbol == "" || !utf8.ValidString(d.Symbol) || utf8.RuneCountInString(d.Symbol) > 64:
-		return fmt.Errorf("%w: 代码长度应为 1 到 64 个字符", trade.ErrInvalidHolding)
 	case !utf8.ValidString(d.Name) || utf8.RuneCountInString(d.Name) > 128:
 		return fmt.Errorf("%w: 名称不能超过 128 个字符", trade.ErrInvalidHolding)
 	case d.Currency != "CNY" && d.Currency != "HKD" && d.Currency != "USD":
@@ -82,6 +87,7 @@ func (s *Service) SaveHolding(ctx context.Context, userID int64, d model.Holding
 		filter := &model.HoldingFilter{UserID: db.Eq(userID), ID: db.Eq(d.ID)}
 		var rows int64
 		rows, err = s.holdings.Update(ctx, filter, map[string]any{
+			"broker":     d.Broker,
 			"asset_type": d.AssetType, "symbol": d.Symbol, "name": d.Name, "currency": d.Currency,
 			"quantity": d.Quantity, "cost_price": d.CostPrice, "current_price": d.CurrentPrice,
 		})

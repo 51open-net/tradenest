@@ -29,6 +29,11 @@ type Config struct {
 	Log      Log      `toml:"log" envPrefix:"LOG_"`
 	Auth     Auth     `toml:"auth" envPrefix:"AUTH_"`
 	Database Database `toml:"database" envPrefix:"DATABASE_"`
+	Market   Market   `toml:"market" envPrefix:"MARKET_"`
+}
+
+type Market struct {
+	MinuteSync bool `toml:"minute_sync" env:"MINUTE_SYNC"`
 }
 
 // Init 依赖注册
@@ -125,7 +130,7 @@ func Load(path string) (Config, error) {
 		return Config{}, fmt.Errorf("read config: %w", err)
 	}
 
-	var cfg Config
+	cfg := Config{Market: Market{MinuteSync: true}}
 	if err := toml.Unmarshal(contents, &cfg); err != nil {
 		return Config{}, fmt.Errorf("decode config: %w", err)
 	}

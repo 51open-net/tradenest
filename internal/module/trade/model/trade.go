@@ -9,6 +9,17 @@ import (
 type Action string
 
 const (
+	FutuBroker        = "富途牛牛"
+	UnspecifiedBroker = "未指定"
+)
+
+type Broker struct {
+	Name     string
+	Holdings int64
+	Trades   int64
+}
+
+const (
 	ActionBuy    Action = "buy"
 	ActionSell   Action = "sell"
 	ActionAdd    Action = "add"
@@ -29,6 +40,7 @@ func (Trade) TableName() string { return "trade_records" }
 
 // Details contains only the fields editable by the owner of a trade.
 type Details struct {
+	Broker    string    `gorm:"type:varchar(64);not null;default:'未指定'"`
 	AssetType string    `gorm:"type:varchar(16);not null;default:''"`
 	Name      string    `gorm:"type:varchar(128);not null;default:''"`
 	Currency  string    `gorm:"type:varchar(16);not null;default:''"`
@@ -46,4 +58,5 @@ type TradeFilter struct {
 	UserID db.F[int64]
 	Symbol db.F[string]
 	Action db.F[Action]
+	Broker db.F[string]
 }

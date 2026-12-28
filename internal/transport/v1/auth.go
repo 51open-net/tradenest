@@ -83,6 +83,18 @@ func clearSessionCookie(ctx context.Context) {
 	}
 }
 
+func currentUserID(ctx context.Context, users user.Service) (int64, error) {
+	cookie := requestCookie(ctx)
+	if cookie == "" {
+		return 0, connect.NewError(connect.CodeUnauthenticated, "请先登录")
+	}
+	session, err := users.Current(ctx, cookie)
+	if err != nil {
+		return 0, connect.NewError(connect.CodeUnauthenticated, "登录已失效，请重新登录")
+	}
+	return session.User.ID, nil
+}
+
 func requestCookie(ctx context.Context) string {
 	info, ok := connect.CallInfoForServerContext(ctx)
 	if !ok {

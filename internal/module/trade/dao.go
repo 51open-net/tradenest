@@ -10,6 +10,7 @@ import (
 //go:generate mockgen -source $GOFILE -destination ./dao_mock.go -package $GOPACKAGE
 
 type TradeDAO interface {
+	ListBrokers(context.Context, int64) ([]model.Broker, error)
 	Record(context.Context, []*model.Trade) (int64, error)
 	FindOne(context.Context, *model.TradeFilter, ...db.Option) (*model.Trade, error)
 	Find(context.Context, *model.TradeFilter, ...db.Option) ([]*model.Trade, error)

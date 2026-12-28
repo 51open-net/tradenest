@@ -16,6 +16,7 @@ func TestLoadAppliesEnvironmentOverrides(t *testing.T) {
 	t.Setenv("TRADENEST_ADMIN_HOST", "::1")
 	t.Setenv("TRADENEST_SERVER_SHUTDOWN_TIMEOUT", "3s")
 	t.Setenv("TRADENEST_LOG_LEVEL", "debug")
+	t.Setenv("TRADENEST_MARKET_MINUTE_SYNC", "false")
 
 	cfg, err := Load(path)
 	if err != nil {
@@ -27,6 +28,9 @@ func TestLoadAppliesEnvironmentOverrides(t *testing.T) {
 	if cfg.Log.Level != "debug" {
 		t.Fatalf("log level = %q, want debug", cfg.Log.Level)
 	}
+	if cfg.Market.MinuteSync {
+		t.Fatal("minute sync override ignored")
+	}
 }
 
 func TestLoadAppliesAuthDefaults(t *testing.T) {
@@ -36,6 +40,9 @@ func TestLoadAppliesAuthDefaults(t *testing.T) {
 	}
 	if cfg.Auth.Username != "admin" || cfg.Auth.Password != "tradenest" || cfg.Auth.SessionTTL != 12*time.Hour {
 		t.Fatalf("auth = %#v", cfg.Auth)
+	}
+	if !cfg.Market.MinuteSync {
+		t.Fatal("minute sync should default to enabled")
 	}
 	if cfg.Database.Host != "127.0.0.1" || cfg.Database.Port != 3306 || cfg.Database.Name != "tradenest" {
 		t.Fatalf("database = %#v", cfg.Database)

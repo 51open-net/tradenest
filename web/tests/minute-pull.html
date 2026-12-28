@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>MinutePull selection regression</title>
+<div id="app"></div>
+<output>Running</output>
+<script type="module">
+  import { createApp, nextTick } from 'vue'
+  import MinutePull from '../src/MinutePull.vue'
+
+  const quotes = [{ symbol: 'HK.00700', name: '腾讯控股' }, { symbol: 'US.AAPL', name: '苹果' }]
+  const requests = []
+  window.fetch = async (_, options) => {
+    const { symbol } = JSON.parse(options.body)
+    requests.push(symbol)
+    return { ok: true, json: async () => ({ results: quotes.filter(q => !symbol || q.symbol === symbol) }) }
+  }
+  const root = document.querySelector('#app')
+  const output = document.querySelector('output')
+  createApp(MinutePull, { quotes, disabled: false }).mount(root)
+  root.querySelector('button').click()
+  await nextTick()
+  const select = root.querySelector('select')
+  try {
+    for (const expected of ['US.AAPL', 'HK.00700', '']) {
+      select.value = expected
+      select.dispatchEvent(new Event('input', { bubbles: true }))
+      // Browsers may flush pending Vue updates before firing change.
+      await nextTick()
+      select.dispatchEvent(new Event('change', { bubbles: true }))
+      await nextTick()
+      root.querySelector('.presets button').click()
+      await nextTick()
+      if (select.value !== expected) throw new Error('Selection reset for ' + expected)
+      root.querySelector('form').requestSubmit()
+      await new Promise(resolve => setTimeout(resolve, 0))
+      if (requests.at(-1) !== expected || root.querySelector('fieldset').disabled) {
+        throw new Error('Incorrect submission for ' + expected + ' ' + JSON.stringify(requests))
+      }
+    }
+    output.value = 'PASS ' + JSON.stringify(requests)
+  } catch (error) {
+    output.value = 'FAIL ' + error.message
+  } finally {
+    root.querySelector('dialog').close()
+  }
+</script>
+</html>

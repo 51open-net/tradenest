@@ -8,6 +8,9 @@ shutdown_timeout = "10s"
 [web]
 static_dir = "web/dist"
 
+[market]
+minute_sync = true
+
 [auth]
 username = "admin"
 password = "tradenest"

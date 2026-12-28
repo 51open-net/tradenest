@@ -34,6 +34,7 @@ func TestInvalidTrade(t *testing.T) {
 		change func(*model.Details)
 	}{
 		{"empty symbol", func(d *model.Details) { d.Symbol = " " }},
+		{"long broker", func(d *model.Details) { d.Broker = strings.Repeat("券", 65) }},
 		{"long symbol", func(d *model.Details) { d.Symbol = strings.Repeat("a", 65) }},
 		{"action", func(d *model.Details) { d.Action = "other" }},
 		{"zero price", func(d *model.Details) { d.Price = "00.0000" }},

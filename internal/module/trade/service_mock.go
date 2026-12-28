@@ -123,6 +123,21 @@ func (mr *MockServiceMockRecorder) List(ctx, userID, opts interface{}) *gomock.C
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "List", reflect.TypeOf((*MockService)(nil).List), ctx, userID, opts)
 }
 
+// ListBrokers mocks base method.
+func (m *MockService) ListBrokers(ctx context.Context, userID int64) ([]model.Broker, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListBrokers", ctx, userID)
+	ret0, _ := ret[0].([]model.Broker)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListBrokers indicates an expected call of ListBrokers.
+func (mr *MockServiceMockRecorder) ListBrokers(ctx, userID interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListBrokers", reflect.TypeOf((*MockService)(nil).ListBrokers), ctx, userID)
+}
+
 // ListHoldings mocks base method.
 func (m *MockService) ListHoldings(ctx context.Context, userID int64) ([]*model.Holding, error) {
 	m.ctrl.T.Helper()

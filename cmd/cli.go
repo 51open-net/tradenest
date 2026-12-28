@@ -14,6 +14,7 @@ import (
 	"gorm.io/gorm/logger"
 
 	"github.com/51open-net/tradenest/internal/config"
+	marketdao "github.com/51open-net/tradenest/internal/module/market/dao"
 	tradedao "github.com/51open-net/tradenest/internal/module/trade/dao"
 	"github.com/51open-net/tradenest/internal/module/user/dao"
 	"github.com/51open-net/tradenest/internal/module/user/model"
@@ -177,6 +178,9 @@ func (c *cliApp) Migrate(ctx context.Context) error {
 	}
 	if err := tradedao.Migrate(c.database.DB.WithContext(ctx)); err != nil {
 		return fmt.Errorf("migrate trade tables: %w", err)
+	}
+	if err := marketdao.Migrate(c.database.DB.WithContext(ctx)); err != nil {
+		return fmt.Errorf("migrate market tables: %w", err)
 	}
 	return nil
 }

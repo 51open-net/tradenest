@@ -15,9 +15,11 @@ import (
 	"github.com/samber/do/v2"
 
 	"github.com/51open-net/tradenest/internal/config"
+	"github.com/51open-net/tradenest/internal/module/market"
 	"github.com/51open-net/tradenest/internal/module/trade"
 	"github.com/51open-net/tradenest/internal/module/trade/model"
 	"github.com/51open-net/tradenest/internal/module/user"
+	"github.com/51open-net/tradenest/pkg/gen/market/v1/marketv1connect"
 	"github.com/51open-net/tradenest/pkg/gen/trade/v1/tradev1connect"
 )
 
@@ -25,11 +27,13 @@ func TestTradeRoutes(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	users := user.NewMockService(ctrl)
 	trades := trade.NewMockService(ctrl)
+	markets := market.NewMockService(ctrl)
 	i := do.New()
 	defer i.Shutdown()
 	do.ProvideValue(i, config.Config{})
 	do.ProvideValue[user.Service](i, users)
 	do.ProvideValue[trade.Service](i, trades)
+	do.ProvideValue[market.Service](i, markets)
 	handler, err := Route(i, slog.New(slog.NewTextHandler(io.Discard, nil)))
 	if err != nil {
 		t.Fatal(err)
@@ -56,6 +60,27 @@ func TestTradeRoutes(t *testing.T) {
 
 	session := user.Session{}
 	session.User.ID = 7
+	for _, path := range []string{
+		marketv1connect.MarketServiceListWatchlistProcedure,
+		marketv1connect.MarketServiceFollowStockProcedure,
+		marketv1connect.MarketServiceUnfollowStockProcedure,
+		marketv1connect.MarketServiceRefreshQuotesProcedure,
+		marketv1connect.MarketServicePullMinutesProcedure,
+	} {
+		post(path, "{}", false, 401, "unauthenticated")
+	}
+	users.EXPECT().Current(gomock.Any(), "session").Return(session, nil)
+	markets.EXPECT().Follow(gomock.Any(), int64(7), "?").Return(market.ErrSymbol)
+	post(marketv1connect.MarketServiceFollowStockProcedure, `{"symbol":"?"}`, true, 400, "invalid_argument")
+	users.EXPECT().Current(gomock.Any(), "session").Return(session, nil)
+	markets.EXPECT().Refresh(gomock.Any(), int64(7)).Return([]string{"US.AAPL"}, nil)
+	markets.EXPECT().List(gomock.Any(), int64(7)).Return(nil, nil)
+	post(marketv1connect.MarketServiceRefreshQuotesProcedure, "{}", true, 200, "US.AAPL")
+	const brokers = tradev1connect.TradeServiceListBrokersProcedure
+	post(brokers, "{}", false, 401, "unauthenticated")
+	users.EXPECT().Current(gomock.Any(), "session").Return(session, nil)
+	trades.EXPECT().ListBrokers(gomock.Any(), int64(7)).Return([]model.Broker{{Name: "东方财富", Holdings: 1, Trades: 2}}, nil)
+	post(brokers, "{}", true, 200, "东方财富")
 	users.EXPECT().Current(gomock.Any(), "session").Return(session, nil).Times(5)
 	d := model.Details{Symbol: "510300", AssetType: "etf", Currency: "CNY", Price: "1.25", Quantity: 100, Action: model.ActionBuy, TradedAt: time.Date(2026, 1, 1, 1, 0, 0, 0, time.UTC)}
 	const buy = `{"symbol":"510300","assetType":"etf","currency":"CNY","price":"1.25","quantity":"100","action":"buy","tradedAt":"2026-01-01T01:00:00Z"}`

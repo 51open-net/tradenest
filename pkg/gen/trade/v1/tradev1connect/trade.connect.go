@@ -24,6 +24,8 @@ const (
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
+	// TradeServiceListBrokersProcedure is the procedure name of the TradeService's ListBrokers RPC.
+	TradeServiceListBrokersProcedure = "/tradenest.trade.v1.TradeService/ListBrokers"
 	// TradeServiceCreateTradeProcedure is the procedure name of the TradeService's CreateTrade RPC.
 	TradeServiceCreateTradeProcedure = "/tradenest.trade.v1.TradeService/CreateTrade"
 	// TradeServiceImportTradesProcedure is the procedure name of the TradeService's ImportTrades RPC.
@@ -39,6 +41,13 @@ const (
 )
 
 var (
+	tradeServiceListBrokersSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_trade_v1_trade_proto.Services().ByName("TradeService").Methods().ByName("ListBrokers"),
+			Procedure:  TradeServiceListBrokersProcedure,
+		}
+	})
 	tradeServiceCreateTradeSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
 			StreamType: connect.StreamTypeUnary,
@@ -85,6 +94,7 @@ var (
 
 // TradeServiceClient is a client for the tradenest.trade.v1.TradeService service.
 type TradeServiceClient interface {
+	ListBrokers(context.Context, *v1.ListBrokersRequest) (*v1.ListBrokersResponse, error)
 	CreateTrade(context.Context, *v1.CreateTradeRequest) (*v1.CreateTradeResponse, error)
 	ImportTrades(context.Context, *v1.ImportTradesRequest) (*v1.ImportTradesResponse, error)
 	ListTrades(context.Context, *v1.ListTradesRequest) (*v1.ListTradesResponse, error)
@@ -101,6 +111,7 @@ func NewTradeServiceClient(client *connect.Client) TradeServiceClient {
 
 // TradeServiceHandler is an implementation of the tradenest.trade.v1.TradeService service.
 type TradeServiceHandler interface {
+	ListBrokers(context.Context, *v1.ListBrokersRequest) (*v1.ListBrokersResponse, error)
 	CreateTrade(context.Context, *v1.CreateTradeRequest) (*v1.CreateTradeResponse, error)
 	ImportTrades(context.Context, *v1.ImportTradesRequest) (*v1.ImportTradesResponse, error)
 	ListTrades(context.Context, *v1.ListTradesRequest) (*v1.ListTradesResponse, error)
@@ -114,6 +125,7 @@ type TradeServiceHandler interface {
 func RegisterTradeServiceHandler(server *connect.Server, svc TradeServiceHandler) {
 	adapter := tradeServiceHandler{svc: svc}
 	server.Register(
+		connect.Method{Spec: tradeServiceListBrokersSpec(), Handler: adapter.listBrokers},
 		connect.Method{Spec: tradeServiceCreateTradeSpec(), Handler: adapter.createTrade},
 		connect.Method{Spec: tradeServiceImportTradesSpec(), Handler: adapter.importTrades},
 		connect.Method{Spec: tradeServiceListTradesSpec(), Handler: adapter.listTrades},
@@ -125,6 +137,10 @@ func RegisterTradeServiceHandler(server *connect.Server, svc TradeServiceHandler
 
 // UnimplementedTradeServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedTradeServiceHandler struct{}
+
+func (UnimplementedTradeServiceHandler) ListBrokers(context.Context, *v1.ListBrokersRequest) (*v1.ListBrokersResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "tradenest.trade.v1.TradeService.ListBrokers is not implemented")
+}
 
 func (UnimplementedTradeServiceHandler) CreateTrade(context.Context, *v1.CreateTradeRequest) (*v1.CreateTradeResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "tradenest.trade.v1.TradeService.CreateTrade is not implemented")
@@ -152,6 +168,14 @@ func (UnimplementedTradeServiceHandler) DeleteHolding(context.Context, *v1.Delet
 
 type tradeServiceClient struct {
 	client *connect.Client
+}
+
+func (c *tradeServiceClient) ListBrokers(ctx context.Context, req *v1.ListBrokersRequest) (*v1.ListBrokersResponse, error) {
+	var res v1.ListBrokersResponse
+	if err := c.client.CallUnary(ctx, tradeServiceListBrokersSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
 }
 
 func (c *tradeServiceClient) CreateTrade(ctx context.Context, req *v1.CreateTradeRequest) (*v1.CreateTradeResponse, error) {
@@ -203,6 +227,18 @@ func (c *tradeServiceClient) DeleteHolding(ctx context.Context, req *v1.DeleteHo
 }
 
 type tradeServiceHandler struct{ svc TradeServiceHandler }
+
+func (h tradeServiceHandler) listBrokers(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ListBrokersRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ListBrokers(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
 
 func (h tradeServiceHandler) createTrade(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
 	var req v1.CreateTradeRequest

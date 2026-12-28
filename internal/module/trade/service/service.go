@@ -31,6 +31,24 @@ func New(i do.Injector) (trade.Service, error) {
 	return &Service{trades: dao.NewTradeDao(conn), holdings: db.NewBaseDAO[model.Holding, model.HoldingFilter](conn)}, nil
 }
 
+func (s *Service) ListBrokers(ctx context.Context, userID int64) ([]model.Broker, error) {
+	if err := checkUser(ctx, userID); err != nil {
+		return nil, err
+	}
+	return s.trades.ListBrokers(ctx, userID)
+}
+
+func normalizeBroker(name *string, invalid error) error {
+	*name = strings.TrimSpace(*name)
+	if *name == "" {
+		*name = model.UnspecifiedBroker
+	}
+	if !utf8.ValidString(*name) || utf8.RuneCountInString(*name) > 64 || strings.ContainsAny(*name, "\r\n\t\x00") {
+		return fmt.Errorf("%w: 券商名称须为单行，最多 64 个字符", invalid)
+	}
+	return nil
+}
+
 func (s *Service) Create(ctx context.Context, userID int64, details model.Details) (*model.Trade, error) {
 	if err := checkUser(ctx, userID); err != nil {
 		return nil, err
@@ -93,6 +111,7 @@ func (s *Service) List(ctx context.Context, userID int64, opts trade.ListOptions
 	}
 	opts.PageSize = min(opts.PageSize, 100)
 	filter := &model.TradeFilter{
+		Broker: db.Eq(strings.TrimSpace(opts.Broker), db.OmitIfZero[string]()),
 		UserID: db.Eq(userID),
 		Symbol: db.Eq(strings.TrimSpace(opts.Symbol), db.OmitIfZero[string]()),
 		Action: db.Eq(opts.Action, db.OmitIfZero[model.Action]()),
@@ -179,6 +198,9 @@ func validAction(action model.Action) bool {
 var pricePattern = regexp.MustCompile(`^[0-9]{1,16}(\.[0-9]{1,4})?$`)
 
 func normalize(d *model.Details) error {
+	if err := normalizeBroker(&d.Broker, trade.ErrInvalidTrade); err != nil {
+		return err
+	}
 	d.Symbol = strings.TrimSpace(d.Symbol)
 	d.Strategy = strings.TrimSpace(d.Strategy)
 	d.Note = strings.TrimSpace(d.Note)

@@ -2,12 +2,14 @@
 import { computed, onMounted, ref } from 'vue'
 import { ArrowUpRight, Check, Pencil, Plus, Trash2, WalletCards, X } from '@lucide/vue'
 import { request } from './tradeApi'
+import { presets } from './brokers'
 
 const props = defineProps<{ compact?: boolean }>()
 defineEmits<{ manage: [] }>()
 const types = { stock: '股票', fund: '基金', etf: 'ETF' }
 type AssetType = keyof typeof types
 type Holding = {
+  broker: string
   id: string
   assetType: AssetType
   symbol: string
@@ -23,9 +25,11 @@ type Holding = {
 
 const rows = ref<Holding[]>([])
 const filter = ref<AssetType | ''>('')
+const broker = defineModel<string>('broker', { default: '' })
+const names = computed(() => [...new Set([...presets, ...rows.value.map(row => row.broker), broker.value].filter(Boolean))])
 const visible = computed(() => {
   if (props.compact) return rows.value.slice(0, 4)
-  return rows.value.filter(row => !filter.value || row.assetType === filter.value)
+  return rows.value.filter(row => (!filter.value || row.assetType === filter.value) && (!broker.value || row.broker === broker.value))
 })
 const loading = ref(false)
 const busy = ref(false)
@@ -43,6 +47,7 @@ function decimal(value?: string) {
 function makeDraft(row?: Holding) {
   return {
     id: row?.id || '0', assetType: (row?.assetType || filter.value || 'stock') as AssetType,
+    broker: row?.broker || broker.value,
     symbol: row?.symbol || '', name: row?.name || '', currency: row?.currency || 'CNY',
     quantity: decimal(row?.quantity), costPrice: decimal(row?.costPrice), currentPrice: decimal(row?.currentPrice),
   }
@@ -79,6 +84,7 @@ async function submit() {
     } else {
       await request('SaveHolding', draft.value)
       if (filter.value) filter.value = draft.value.assetType
+      if (broker.value) broker.value = draft.value.broker || '未指定'
     }
     dialog.value?.close()
     await load()
@@ -106,6 +112,10 @@ function signed(value: string) {
         <button v-for="(label, key) in types" :key="key" :class="{ selected: filter === key }"
           :aria-pressed="filter === key" @click="filter = key">{{ label }}</button>
       </div>
+      <select v-model="broker" aria-label="筛选券商" class="secondary-button">
+        <option value="">全部券商</option>
+        <option v-for="name in names" :key="name">{{ name }}</option>
+      </select>
       <span v-if="!listError && !loading">共 {{ visible.length }} 项</span>
     </div>
     <div v-if="listError" class="empty-table" role="alert">
@@ -122,6 +132,7 @@ function signed(value: string) {
         <thead>
           <tr>
             <th>持仓</th>
+            <th v-if="!compact">券商</th>
             <template v-if="!compact"><th>数量</th><th>单位成本</th><th>现价 / 净值</th></template>
             <th>市值</th><th>{{ compact ? '收益率' : '浮动盈亏' }}</th><th v-if="!compact">操作</th>
           </tr>
@@ -131,7 +142,9 @@ function signed(value: string) {
             <td>
               <strong>{{ row.name || row.symbol }}</strong>
               <small>{{ row.name ? row.symbol + ' · ' : '' }}{{ types[row.assetType] }} · {{ row.currency }}</small>
+              <small v-if="compact">{{ row.broker }}</small>
             </td>
+            <td v-if="!compact" class="broker-name">{{ row.broker }}</td>
             <template v-if="!compact">
               <td>{{ decimal(row.quantity) }} {{ row.assetType === 'stock' ? '股' : '份' }}</td>
               <td>{{ decimal(row.costPrice) }}</td>
@@ -158,7 +171,7 @@ function signed(value: string) {
       <button class="icon-button" aria-label="关闭弹窗" :disabled="busy" @click="dialog?.close()"><X :size="18" /></button>
     </div>
     <form @submit.prevent="submit">
-      <p v-if="deleting">确认删除 {{ draft.name }}（{{ draft.symbol }} · {{ draft.currency }}）的持仓？交易记录将保留。</p>
+      <p v-if="deleting">确认删除 {{ draft.broker }} 的 {{ draft.name }}（{{ draft.symbol }} · {{ draft.currency }}）持仓？交易记录将保留。</p>
       <fieldset v-else class="form-grid" :disabled="busy">
         <label>资产类型
           <select v-model="draft.assetType"><option v-for="(label, key) in types" :key="key" :value="key">{{ label }}</option></select>
@@ -173,6 +186,7 @@ function signed(value: string) {
         <label>持仓数量（{{ draft.assetType === 'stock' ? '股' : '份' }}）<input v-model.trim="draft.quantity" required inputmode="decimal" placeholder="0" /></label>
         <label>单位成本<input v-model.trim="draft.costPrice" required inputmode="decimal" placeholder="0.00" /></label>
         <label>{{ draft.assetType === 'fund' ? '单位净值' : '现价' }}（选填）<input v-model.trim="draft.currentPrice" inputmode="decimal" placeholder="0.00" /></label>
+        <label>券商<input v-model.trim="draft.broker" maxlength="64" list="broker-options" placeholder="选择或输入券商名称" /></label>
       </fieldset>
       <p v-if="formError" role="alert">{{ formError }}</p>
       <div class="modal-actions">
@@ -187,7 +201,10 @@ function signed(value: string) {
 
 <style scoped>
 .holdings, .holding-form { min-width: 0; font-size: 13px; color: var(--ink); }
-.filters { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 12px; white-space: nowrap; }
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; white-space: nowrap; }
+.filters select { max-width: 180px; }
+.filters span { margin-left: auto; }
+.broker-name { max-width: 160px; white-space: normal; overflow-wrap: anywhere; }
 .scroll { overflow-x: auto; margin-top: 14px; }
 table { width: 100%; border-collapse: collapse; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 th, td { padding: 14px 8px; border-bottom: 1px solid var(--line); }

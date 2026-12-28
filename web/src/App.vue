@@ -4,9 +4,13 @@ import HeaderWeek from './HeaderWeek.vue'
 import TradeRecords from './TradeRecords.vue'
 import TradeForm from './TradeForm.vue'
 import Holdings from './Holdings.vue'
+import Brokers from './Brokers.vue'
+import Watchlist from './Watchlist.vue'
+import { presets } from './brokers'
+import { ChartCandlestick, Landmark } from '@lucide/vue'
 import { Activity, ArrowDownRight, ArrowUpRight, BrainCircuit, CalendarDays, ChartNoAxesCombined, ChartPie, ChevronDown, CircleQuestionMark, LayoutDashboard, LogOut, Menu, Plus, ReceiptText, Search, Settings2, Sparkles, Target, TrendingUp, Upload, WalletCards, X } from '@lucide/vue'
 
-type View = 'overview' | 'holdings' | 'trades' | 'analysis' | 'ai' | 'settings'
+type View = 'overview' | 'holdings' | 'market' | 'trades' | 'brokers' | 'analysis' | 'ai' | 'settings'
 type User = { username: string }
 
 const servicePath = '/tradenest.auth.v1.AuthService/'
@@ -19,6 +23,7 @@ const activeView = ref<View>('overview')
 const sidebarOpen = ref(false)
 const tradeForm = ref<InstanceType<typeof TradeForm> | null>(null)
 const revision = ref(0)
+const broker = ref('')
 const tradeRecords = ref<InstanceType<typeof TradeRecords> | null>(null)
 const holdings = ref<InstanceType<typeof Holdings> | null>(null)
 const toastMessage = ref('')
@@ -27,11 +32,15 @@ const selectedRange = ref('近 30 日')
 const navItems = [
   { id: 'overview' as View, label: '复盘总览', icon: LayoutDashboard },
   { id: 'holdings' as View, label: '我的持仓', icon: WalletCards },
+  { id: 'market' as View, label: '自选行情', icon: ChartCandlestick },
   { id: 'trades' as View, label: '交易记录', icon: ReceiptText },
+  { id: 'brokers' as View, label: '券商', icon: Landmark },
   { id: 'analysis' as View, label: '策略分析', icon: ChartPie },
   { id: 'ai' as View, label: 'AI 复盘', icon: BrainCircuit },
 ]
 const pageTitles: Record<View, { title: string; description: string }> = {
+  market: { title: '自选行情', description: '腾讯行情快照 · 交易所当地时间 · 报价可能延迟' },
+  brokers: { title: '券商', description: '各券商与投资平台的持仓和交易汇总。' },
   holdings: { title: '我的持仓', description: '市值与浮动盈亏按手动录入的现价或净值计算。' },
   overview: { title: '复盘总览', description: '从今天的交易开始，逐步看清自己的优势和盲区。' },
   trades: { title: '交易记录', description: '完整记录每一次决策，让复盘有迹可循。' },
@@ -70,9 +79,10 @@ async function login() {
   loginError.value = ''
   try { const response = await call<{ user: User }>('Login', { username: username.value.trim(), password: password.value }); user.value = response.user; password.value = '' } catch (error) { loginError.value = error instanceof Error ? error.message : '登录失败' } finally { loading.value = false }
 }
-async function logout() { await call('Logout'); user.value = null; password.value = '' }
-function selectView(view: View) { activeView.value = view; sidebarOpen.value = false }
-function tradeSaved(symbol: string) {
+async function logout() { await call('Logout'); user.value = null; password.value = ''; broker.value = '' }
+function selectView(view: View, name = '') { activeView.value = view; sidebarOpen.value = false; broker.value = name }
+function tradeSaved(symbol: string, name: string) {
+  if (broker.value) broker.value = name
   revision.value++
   toastMessage.value = symbol + ' 已记录，持仓已更新'
   window.setTimeout(() => { toastMessage.value = '' }, 2800)
@@ -90,21 +100,24 @@ onMounted(async () => { try { const response = await call<{ user: User }>('Curre
           <div><HeaderWeek /><h1>{{ currentPage.title }}</h1><p>{{ currentPage.description }}</p></div>
           <div class="page-actions">
             <button v-if="activeView === 'holdings'" class="primary-button" :disabled="holdings?.loading" @click="holdings?.openForm()"><Plus :size="17" />新增持仓</button>
-            <button class="primary-button" :disabled="tradeRecords?.loading || holdings?.loading" @click="tradeForm?.open()"><Plus :size="17" :stroke-width="2.4" />记录交易</button>
+            <button class="primary-button" :disabled="tradeRecords?.loading || holdings?.loading" @click="tradeForm?.open(broker)"><Plus :size="17" :stroke-width="2.4" />记录交易</button>
             <button v-if="activeView === 'trades'" class="primary-button import-button" :disabled="tradeRecords?.loading" @click="tradeRecords?.openImport()">
               <Upload :size="16" />导入交易记录
             </button>
           </div>
         </div>
         <template v-if="activeView === 'overview'"><div class="toolbar-row"><div class="range-tabs"><button v-for="range in ['近 7 日', '近 30 日', '今年以来']" :key="range" :class="{ selected: selectedRange === range }" @click="selectedRange = range">{{ range }}</button></div><button class="date-filter"><CalendarDays :size="15" />2024.03.01 - 2024.03.31<ChevronDown :size="14" /></button></div><section class="metric-grid"><article v-for="metric in metrics" :key="metric.label" class="metric-card"><div class="metric-head"><span>{{ metric.label }}</span><component :is="metric.icon" :size="17" /></div><div class="metric-value" :class="metric.tone">{{ metric.value }}</div><div class="metric-detail" :class="metric.tone">{{ metric.detail }} <ArrowUpRight v-if="metric.tone === 'positive'" :size="13" /></div></article></section><section class="overview-grid"><article class="panel chart-panel"><div class="panel-heading"><div><h2>账户曲线</h2><span>净值变化 · {{ selectedRange }}</span></div><button class="more-button">按日 <ChevronDown :size="14" /></button></div><div class="chart-summary"><strong>¥164,280</strong><span class="positive-text"><ArrowUpRight :size="14" />+12.8%</span></div><div class="line-chart"><div class="chart-y-labels"><span>170k</span><span>160k</span><span>150k</span><span>140k</span></div><svg viewBox="0 0 760 240" role="img" aria-label="账户净值曲线"><line x1="0" y1="20" x2="760" y2="20" class="grid-line" /><line x1="0" y1="86" x2="760" y2="86" class="grid-line" /><line x1="0" y1="152" x2="760" y2="152" class="grid-line" /><line x1="0" y1="218" x2="760" y2="218" class="grid-line" /><polyline points="0,190 52,184 104,192 156,166 208,174 260,145 312,151 364,119 416,126 468,99 520,108 572,70 624,84 676,53 760,30" class="chart-line" /><circle cx="760" cy="30" r="5" class="chart-point" /></svg><div class="chart-x-labels"><span>03/01</span><span>03/08</span><span>03/15</span><span>03/22</span><span>03/31</span></div></div></article><article class="panel insight-panel"><div class="panel-heading"><div><h2>AI 复盘摘要</h2><span>基于最近 30 笔已完成交易</span></div><div class="ai-mark"><Sparkles :size="15" /></div></div><div class="insight-lead"><BrainCircuit :size="20" /><p>你的盈利主要来自<strong>提前布局</strong>，亏损交易集中在追高和止损犹豫。</p></div><div class="insight-list"><div v-for="item in lossPatterns" :key="item.title" class="insight-item"><div class="insight-item-head"><strong>{{ item.title }}</strong><span>{{ item.count }}</span></div><div class="progress-track"><div class="progress-fill" :style="{ width: `${item.percentage}%` }" /></div><p>{{ item.description }}</p></div></div><button class="text-button" @click="selectView('ai')">查看完整复盘 <ArrowUpRight :size="15" /></button></article></section><section class="bottom-grid"><Holdings compact :key="revision" @manage="selectView('holdings')" /><article class="panel recent-panel"><div class="panel-heading"><div><h2>最近交易</h2><span>保持记录，复盘才有依据</span></div><button class="more-button" @click="selectView('trades')">全部记录 <ArrowUpRight :size="14" /></button></div><div class="recent-list"><div v-for="item in recentTrades" :key="`${item.symbol}-${item.date}`" class="recent-item"><div class="trade-direction" :class="item.tone"><ArrowUpRight v-if="item.action === '买入' || item.action === '加仓'" :size="15" /><ArrowDownRight v-else :size="15" /></div><div class="recent-copy"><strong>{{ item.symbol }} <em>{{ item.action }}</em></strong><small>{{ item.date }} · {{ item.amount }}</small></div><strong class="recent-result" :class="item.tone">{{ item.result }}</strong></div></div></article></section></template>
-        <Holdings v-else-if="activeView === 'holdings'" ref="holdings" :key="'holdings' + revision" />
-        <TradeRecords v-else-if="activeView === 'trades'" ref="tradeRecords" :key="'trades' + revision" />
+        <Holdings v-else-if="activeView === 'holdings'" ref="holdings" v-model:broker="broker" :key="'holdings' + revision" />
+        <Watchlist v-else-if="activeView === 'market'" />
+        <TradeRecords v-else-if="activeView === 'trades'" ref="tradeRecords" v-model:broker="broker" :key="'trades' + revision" />
+        <Brokers v-else-if="activeView === 'brokers'" :key="'brokers' + revision" @view="selectView" />
         <template v-else-if="activeView === 'analysis'"><section class="metric-grid"><article class="metric-card"><div class="metric-head"><span>最佳行业</span><ChartPie :size="17" /></div><div class="metric-value positive">半导体</div><div class="metric-detail positive">贡献收益 +¥6,420 <ArrowUpRight :size="13" /></div></article><article class="metric-card"><div class="metric-head"><span>最佳策略</span><Target :size="17" /></div><div class="metric-value positive">趋势跟随</div><div class="metric-detail positive">胜率 72.4% <ArrowUpRight :size="13" /></div></article><article class="metric-card"><div class="metric-head"><span>待优化策略</span><Activity :size="17" /></div><div class="metric-value negative">消息博弈</div><div class="metric-detail negative">近 10 笔胜率 30% <ArrowDownRight :size="13" /></div></article></section><section class="panel page-panel analysis-board"><div class="panel-heading"><div><h2>策略表现对比</h2><span>按已完成交易统计</span></div><button class="more-button">近 90 日 <ChevronDown :size="14" /></button></div><div v-for="strategy in [{name:'趋势跟随',trades:'18 笔',win:'72.4%',profit:'+¥11,280',width:'84%'},{name:'价值回归',trades:'12 笔',win:'66.7%',profit:'+¥6,140',width:'61%'},{name:'消息博弈',trades:'10 笔',win:'30.0%',profit:'-¥2,460',width:'30%'}]" :key="strategy.name" class="strategy-row"><div class="strategy-name"><strong>{{ strategy.name }}</strong><small>{{ strategy.trades }}</small></div><div class="strategy-bar"><span :style="{ width: strategy.width }" /></div><strong class="strategy-win">{{ strategy.win }}</strong><strong :class="strategy.profit.startsWith('+') ? 'positive-text' : 'negative-text'">{{ strategy.profit }}</strong></div></section></template>
         <template v-else-if="activeView === 'ai'"><section class="ai-layout"><article class="panel ai-main"><div class="ai-hero"><div class="ai-mark large"><Sparkles :size="21" /></div><div><div class="eyebrow">行为模式分析</div><h2>这周值得关注的三个信号</h2><p>我们从 30 笔已完成交易中提取了可重复的决策模式。</p></div></div><div v-for="(item, index) in lossPatterns" :key="item.title" class="ai-reason"><div class="reason-number">0{{ index + 1 }}</div><div><h3>{{ item.title }}</h3><p>{{ item.description }}</p><button class="text-button">查看相关交易 <ArrowUpRight :size="14" /></button></div><div class="reason-score">{{ item.percentage }}<small>%</small></div></div></article><aside class="panel ai-side"><div class="panel-heading"><div><h2>复盘建议</h2><span>从下一笔交易开始</span></div></div><div class="recommendation"><Target :size="18" /><p>买入前写下<strong>退出条件</strong>，并设置价格提醒。</p></div><div class="recommendation"><WalletCards :size="18" /><p>单笔风险控制在账户净值的<strong> 1.5%</strong> 以内。</p></div><button class="primary-button full-button" @click="tradeForm?.open()"><Plus :size="16" />记录一笔交易</button></aside></section></template>
         <template v-else><section class="panel page-panel settings-panel"><div class="settings-row"><div><strong>账户名称</strong><span>用于区分不同的投资账户</span></div><button class="setting-value">{{ user.username }} <ChevronDown :size="14" /></button></div><div class="settings-row"><div><strong>默认复盘周期</strong><span>总览页默认展示的时间范围</span></div><button class="setting-value">近 30 日 <ChevronDown :size="14" /></button></div><div class="settings-row"><div><strong>AI 分析提醒</strong><span>在有足够交易样本时生成摘要</span></div><button class="toggle is-on"><span /></button></div></section></template>
       </div>
     </main>
     <TradeForm ref="tradeForm" @saved="tradeSaved" />
+    <datalist id="broker-options"><option v-for="name in presets" :key="name" :value="name" /></datalist>
     <div v-if="toastMessage" class="toast" role="status"><span class="status-dot" />{{ toastMessage }}</div>
   </div>
 </template>
