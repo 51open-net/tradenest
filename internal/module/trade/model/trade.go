@@ -20,9 +20,7 @@ type Trade struct {
 	UserID    int64   `gorm:"type:bigint unsigned;not null;index:idx_trade_user_time,priority:1;uniqueIndex:uk_trade_import"`
 	ImportKey *string `gorm:"type:char(64);uniqueIndex:uk_trade_import"`
 	Source    string  `gorm:"type:varchar(16);not null;default:''"`
-	Name      string  `gorm:"type:varchar(128);not null;default:''"`
 	Market    string  `gorm:"type:varchar(32);not null;default:''"`
-	Currency  string  `gorm:"type:varchar(16);not null;default:''"`
 	TimeZone  string  `gorm:"type:varchar(32);not null;default:''"`
 	Details
 }
@@ -31,13 +29,16 @@ func (Trade) TableName() string { return "trade_records" }
 
 // Details contains only the fields editable by the owner of a trade.
 type Details struct {
-	Symbol   string    `gorm:"type:varchar(64);not null"`
-	Action   Action    `gorm:"type:varchar(16);not null"`
-	Price    string    `gorm:"type:decimal(20,4);not null"`
-	Quantity int64     `gorm:"type:bigint unsigned;not null"`
-	Strategy string    `gorm:"type:varchar(128);not null"`
-	Note     string    `gorm:"type:text;not null"`
-	TradedAt time.Time `gorm:"type:datetime(3);not null;index:idx_trade_user_time,priority:2"`
+	AssetType string    `gorm:"type:varchar(16);not null;default:''"`
+	Name      string    `gorm:"type:varchar(128);not null;default:''"`
+	Currency  string    `gorm:"type:varchar(16);not null;default:''"`
+	Symbol    string    `gorm:"type:varchar(64);not null"`
+	Action    Action    `gorm:"type:varchar(16);not null"`
+	Price     string    `gorm:"type:decimal(20,4);not null"`
+	Quantity  int64     `gorm:"type:bigint unsigned;not null"`
+	Strategy  string    `gorm:"type:varchar(128);not null"`
+	Note      string    `gorm:"type:text;not null"`
+	TradedAt  time.Time `gorm:"type:datetime(3);not null;index:idx_trade_user_time,priority:2"`
 }
 
 type TradeFilter struct {

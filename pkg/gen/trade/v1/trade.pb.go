@@ -21,6 +21,158 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+type CreateTradeRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Symbol        string                 `protobuf:"bytes,1,opt,name=symbol,proto3" json:"symbol,omitempty"`
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	AssetType     string                 `protobuf:"bytes,3,opt,name=asset_type,json=assetType,proto3" json:"asset_type,omitempty"`
+	Currency      string                 `protobuf:"bytes,4,opt,name=currency,proto3" json:"currency,omitempty"`
+	Action        string                 `protobuf:"bytes,5,opt,name=action,proto3" json:"action,omitempty"`
+	Price         string                 `protobuf:"bytes,6,opt,name=price,proto3" json:"price,omitempty"`
+	Quantity      int64                  `protobuf:"varint,7,opt,name=quantity,proto3" json:"quantity,omitempty"`
+	Strategy      string                 `protobuf:"bytes,8,opt,name=strategy,proto3" json:"strategy,omitempty"`
+	TradedAt      string                 `protobuf:"bytes,9,opt,name=traded_at,json=tradedAt,proto3" json:"traded_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateTradeRequest) Reset() {
+	*x = CreateTradeRequest{}
+	mi := &file_trade_v1_trade_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateTradeRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateTradeRequest) ProtoMessage() {}
+
+func (x *CreateTradeRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_trade_v1_trade_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateTradeRequest.ProtoReflect.Descriptor instead.
+func (*CreateTradeRequest) Descriptor() ([]byte, []int) {
+	return file_trade_v1_trade_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *CreateTradeRequest) GetSymbol() string {
+	if x != nil {
+		return x.Symbol
+	}
+	return ""
+}
+
+func (x *CreateTradeRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *CreateTradeRequest) GetAssetType() string {
+	if x != nil {
+		return x.AssetType
+	}
+	return ""
+}
+
+func (x *CreateTradeRequest) GetCurrency() string {
+	if x != nil {
+		return x.Currency
+	}
+	return ""
+}
+
+func (x *CreateTradeRequest) GetAction() string {
+	if x != nil {
+		return x.Action
+	}
+	return ""
+}
+
+func (x *CreateTradeRequest) GetPrice() string {
+	if x != nil {
+		return x.Price
+	}
+	return ""
+}
+
+func (x *CreateTradeRequest) GetQuantity() int64 {
+	if x != nil {
+		return x.Quantity
+	}
+	return 0
+}
+
+func (x *CreateTradeRequest) GetStrategy() string {
+	if x != nil {
+		return x.Strategy
+	}
+	return ""
+}
+
+func (x *CreateTradeRequest) GetTradedAt() string {
+	if x != nil {
+		return x.TradedAt
+	}
+	return ""
+}
+
+type CreateTradeResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Record        *Trade                 `protobuf:"bytes,1,opt,name=record,proto3" json:"record,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateTradeResponse) Reset() {
+	*x = CreateTradeResponse{}
+	mi := &file_trade_v1_trade_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateTradeResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateTradeResponse) ProtoMessage() {}
+
+func (x *CreateTradeResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_trade_v1_trade_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateTradeResponse.ProtoReflect.Descriptor instead.
+func (*CreateTradeResponse) Descriptor() ([]byte, []int) {
+	return file_trade_v1_trade_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *CreateTradeResponse) GetRecord() *Trade {
+	if x != nil {
+		return x.Record
+	}
+	return nil
+}
+
 type ListHoldingsRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -29,7 +181,7 @@ type ListHoldingsRequest struct {
 
 func (x *ListHoldingsRequest) Reset() {
 	*x = ListHoldingsRequest{}
-	mi := &file_trade_v1_trade_proto_msgTypes[0]
+	mi := &file_trade_v1_trade_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -41,7 +193,7 @@ func (x *ListHoldingsRequest) String() string {
 func (*ListHoldingsRequest) ProtoMessage() {}
 
 func (x *ListHoldingsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_trade_v1_trade_proto_msgTypes[0]
+	mi := &file_trade_v1_trade_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -54,7 +206,7 @@ func (x *ListHoldingsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListHoldingsRequest.ProtoReflect.Descriptor instead.
 func (*ListHoldingsRequest) Descriptor() ([]byte, []int) {
-	return file_trade_v1_trade_proto_rawDescGZIP(), []int{0}
+	return file_trade_v1_trade_proto_rawDescGZIP(), []int{2}
 }
 
 type ListHoldingsResponse struct {
@@ -66,7 +218,7 @@ type ListHoldingsResponse struct {
 
 func (x *ListHoldingsResponse) Reset() {
 	*x = ListHoldingsResponse{}
-	mi := &file_trade_v1_trade_proto_msgTypes[1]
+	mi := &file_trade_v1_trade_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -78,7 +230,7 @@ func (x *ListHoldingsResponse) String() string {
 func (*ListHoldingsResponse) ProtoMessage() {}
 
 func (x *ListHoldingsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_trade_v1_trade_proto_msgTypes[1]
+	mi := &file_trade_v1_trade_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -91,7 +243,7 @@ func (x *ListHoldingsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListHoldingsResponse.ProtoReflect.Descriptor instead.
 func (*ListHoldingsResponse) Descriptor() ([]byte, []int) {
-	return file_trade_v1_trade_proto_rawDescGZIP(), []int{1}
+	return file_trade_v1_trade_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *ListHoldingsResponse) GetHoldings() []*Holding {
@@ -120,7 +272,7 @@ type Holding struct {
 
 func (x *Holding) Reset() {
 	*x = Holding{}
-	mi := &file_trade_v1_trade_proto_msgTypes[2]
+	mi := &file_trade_v1_trade_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -132,7 +284,7 @@ func (x *Holding) String() string {
 func (*Holding) ProtoMessage() {}
 
 func (x *Holding) ProtoReflect() protoreflect.Message {
-	mi := &file_trade_v1_trade_proto_msgTypes[2]
+	mi := &file_trade_v1_trade_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -145,7 +297,7 @@ func (x *Holding) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Holding.ProtoReflect.Descriptor instead.
 func (*Holding) Descriptor() ([]byte, []int) {
-	return file_trade_v1_trade_proto_rawDescGZIP(), []int{2}
+	return file_trade_v1_trade_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *Holding) GetId() int64 {
@@ -242,7 +394,7 @@ type SaveHoldingRequest struct {
 
 func (x *SaveHoldingRequest) Reset() {
 	*x = SaveHoldingRequest{}
-	mi := &file_trade_v1_trade_proto_msgTypes[3]
+	mi := &file_trade_v1_trade_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -254,7 +406,7 @@ func (x *SaveHoldingRequest) String() string {
 func (*SaveHoldingRequest) ProtoMessage() {}
 
 func (x *SaveHoldingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_trade_v1_trade_proto_msgTypes[3]
+	mi := &file_trade_v1_trade_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -267,7 +419,7 @@ func (x *SaveHoldingRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SaveHoldingRequest.ProtoReflect.Descriptor instead.
 func (*SaveHoldingRequest) Descriptor() ([]byte, []int) {
-	return file_trade_v1_trade_proto_rawDescGZIP(), []int{3}
+	return file_trade_v1_trade_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *SaveHoldingRequest) GetId() int64 {
@@ -335,7 +487,7 @@ type SaveHoldingResponse struct {
 
 func (x *SaveHoldingResponse) Reset() {
 	*x = SaveHoldingResponse{}
-	mi := &file_trade_v1_trade_proto_msgTypes[4]
+	mi := &file_trade_v1_trade_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -347,7 +499,7 @@ func (x *SaveHoldingResponse) String() string {
 func (*SaveHoldingResponse) ProtoMessage() {}
 
 func (x *SaveHoldingResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_trade_v1_trade_proto_msgTypes[4]
+	mi := &file_trade_v1_trade_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -360,7 +512,7 @@ func (x *SaveHoldingResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SaveHoldingResponse.ProtoReflect.Descriptor instead.
 func (*SaveHoldingResponse) Descriptor() ([]byte, []int) {
-	return file_trade_v1_trade_proto_rawDescGZIP(), []int{4}
+	return file_trade_v1_trade_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *SaveHoldingResponse) GetId() int64 {
@@ -379,7 +531,7 @@ type DeleteHoldingRequest struct {
 
 func (x *DeleteHoldingRequest) Reset() {
 	*x = DeleteHoldingRequest{}
-	mi := &file_trade_v1_trade_proto_msgTypes[5]
+	mi := &file_trade_v1_trade_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -391,7 +543,7 @@ func (x *DeleteHoldingRequest) String() string {
 func (*DeleteHoldingRequest) ProtoMessage() {}
 
 func (x *DeleteHoldingRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_trade_v1_trade_proto_msgTypes[5]
+	mi := &file_trade_v1_trade_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -404,7 +556,7 @@ func (x *DeleteHoldingRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteHoldingRequest.ProtoReflect.Descriptor instead.
 func (*DeleteHoldingRequest) Descriptor() ([]byte, []int) {
-	return file_trade_v1_trade_proto_rawDescGZIP(), []int{5}
+	return file_trade_v1_trade_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *DeleteHoldingRequest) GetId() int64 {
@@ -422,7 +574,7 @@ type DeleteHoldingResponse struct {
 
 func (x *DeleteHoldingResponse) Reset() {
 	*x = DeleteHoldingResponse{}
-	mi := &file_trade_v1_trade_proto_msgTypes[6]
+	mi := &file_trade_v1_trade_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -434,7 +586,7 @@ func (x *DeleteHoldingResponse) String() string {
 func (*DeleteHoldingResponse) ProtoMessage() {}
 
 func (x *DeleteHoldingResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_trade_v1_trade_proto_msgTypes[6]
+	mi := &file_trade_v1_trade_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -447,7 +599,7 @@ func (x *DeleteHoldingResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteHoldingResponse.ProtoReflect.Descriptor instead.
 func (*DeleteHoldingResponse) Descriptor() ([]byte, []int) {
-	return file_trade_v1_trade_proto_rawDescGZIP(), []int{6}
+	return file_trade_v1_trade_proto_rawDescGZIP(), []int{8}
 }
 
 type ImportTradesRequest struct {
@@ -461,7 +613,7 @@ type ImportTradesRequest struct {
 
 func (x *ImportTradesRequest) Reset() {
 	*x = ImportTradesRequest{}
-	mi := &file_trade_v1_trade_proto_msgTypes[7]
+	mi := &file_trade_v1_trade_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -473,7 +625,7 @@ func (x *ImportTradesRequest) String() string {
 func (*ImportTradesRequest) ProtoMessage() {}
 
 func (x *ImportTradesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_trade_v1_trade_proto_msgTypes[7]
+	mi := &file_trade_v1_trade_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -486,7 +638,7 @@ func (x *ImportTradesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImportTradesRequest.ProtoReflect.Descriptor instead.
 func (*ImportTradesRequest) Descriptor() ([]byte, []int) {
-	return file_trade_v1_trade_proto_rawDescGZIP(), []int{7}
+	return file_trade_v1_trade_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *ImportTradesRequest) GetSource() string {
@@ -522,7 +674,7 @@ type ImportTradesResponse struct {
 
 func (x *ImportTradesResponse) Reset() {
 	*x = ImportTradesResponse{}
-	mi := &file_trade_v1_trade_proto_msgTypes[8]
+	mi := &file_trade_v1_trade_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -534,7 +686,7 @@ func (x *ImportTradesResponse) String() string {
 func (*ImportTradesResponse) ProtoMessage() {}
 
 func (x *ImportTradesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_trade_v1_trade_proto_msgTypes[8]
+	mi := &file_trade_v1_trade_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -547,7 +699,7 @@ func (x *ImportTradesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImportTradesResponse.ProtoReflect.Descriptor instead.
 func (*ImportTradesResponse) Descriptor() ([]byte, []int) {
-	return file_trade_v1_trade_proto_rawDescGZIP(), []int{8}
+	return file_trade_v1_trade_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *ImportTradesResponse) GetEligible() int32 {
@@ -590,7 +742,7 @@ type ListTradesRequest struct {
 
 func (x *ListTradesRequest) Reset() {
 	*x = ListTradesRequest{}
-	mi := &file_trade_v1_trade_proto_msgTypes[9]
+	mi := &file_trade_v1_trade_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -602,7 +754,7 @@ func (x *ListTradesRequest) String() string {
 func (*ListTradesRequest) ProtoMessage() {}
 
 func (x *ListTradesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_trade_v1_trade_proto_msgTypes[9]
+	mi := &file_trade_v1_trade_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -615,7 +767,7 @@ func (x *ListTradesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListTradesRequest.ProtoReflect.Descriptor instead.
 func (*ListTradesRequest) Descriptor() ([]byte, []int) {
-	return file_trade_v1_trade_proto_rawDescGZIP(), []int{9}
+	return file_trade_v1_trade_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *ListTradesRequest) GetPage() int32 {
@@ -658,7 +810,7 @@ type ListTradesResponse struct {
 
 func (x *ListTradesResponse) Reset() {
 	*x = ListTradesResponse{}
-	mi := &file_trade_v1_trade_proto_msgTypes[10]
+	mi := &file_trade_v1_trade_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -670,7 +822,7 @@ func (x *ListTradesResponse) String() string {
 func (*ListTradesResponse) ProtoMessage() {}
 
 func (x *ListTradesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_trade_v1_trade_proto_msgTypes[10]
+	mi := &file_trade_v1_trade_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -683,7 +835,7 @@ func (x *ListTradesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListTradesResponse.ProtoReflect.Descriptor instead.
 func (*ListTradesResponse) Descriptor() ([]byte, []int) {
-	return file_trade_v1_trade_proto_rawDescGZIP(), []int{10}
+	return file_trade_v1_trade_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *ListTradesResponse) GetRecords() []*Trade {
@@ -727,13 +879,14 @@ type Trade struct {
 	Currency      string                 `protobuf:"bytes,9,opt,name=currency,proto3" json:"currency,omitempty"`
 	Source        string                 `protobuf:"bytes,10,opt,name=source,proto3" json:"source,omitempty"`
 	TimeZone      string                 `protobuf:"bytes,11,opt,name=time_zone,json=timeZone,proto3" json:"time_zone,omitempty"`
+	AssetType     string                 `protobuf:"bytes,12,opt,name=asset_type,json=assetType,proto3" json:"asset_type,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Trade) Reset() {
 	*x = Trade{}
-	mi := &file_trade_v1_trade_proto_msgTypes[11]
+	mi := &file_trade_v1_trade_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -745,7 +898,7 @@ func (x *Trade) String() string {
 func (*Trade) ProtoMessage() {}
 
 func (x *Trade) ProtoReflect() protoreflect.Message {
-	mi := &file_trade_v1_trade_proto_msgTypes[11]
+	mi := &file_trade_v1_trade_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -758,7 +911,7 @@ func (x *Trade) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Trade.ProtoReflect.Descriptor instead.
 func (*Trade) Descriptor() ([]byte, []int) {
-	return file_trade_v1_trade_proto_rawDescGZIP(), []int{11}
+	return file_trade_v1_trade_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *Trade) GetId() int64 {
@@ -838,11 +991,31 @@ func (x *Trade) GetTimeZone() string {
 	return ""
 }
 
+func (x *Trade) GetAssetType() string {
+	if x != nil {
+		return x.AssetType
+	}
+	return ""
+}
+
 var File_trade_v1_trade_proto protoreflect.FileDescriptor
 
 const file_trade_v1_trade_proto_rawDesc = "" +
 	"\n" +
-	"\x14trade/v1/trade.proto\x12\x12tradenest.trade.v1\"\x15\n" +
+	"\x14trade/v1/trade.proto\x12\x12tradenest.trade.v1\"\xfe\x01\n" +
+	"\x12CreateTradeRequest\x12\x16\n" +
+	"\x06symbol\x18\x01 \x01(\tR\x06symbol\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1d\n" +
+	"\n" +
+	"asset_type\x18\x03 \x01(\tR\tassetType\x12\x1a\n" +
+	"\bcurrency\x18\x04 \x01(\tR\bcurrency\x12\x16\n" +
+	"\x06action\x18\x05 \x01(\tR\x06action\x12\x14\n" +
+	"\x05price\x18\x06 \x01(\tR\x05price\x12\x1a\n" +
+	"\bquantity\x18\a \x01(\x03R\bquantity\x12\x1a\n" +
+	"\bstrategy\x18\b \x01(\tR\bstrategy\x12\x1b\n" +
+	"\ttraded_at\x18\t \x01(\tR\btradedAt\"H\n" +
+	"\x13CreateTradeResponse\x121\n" +
+	"\x06record\x18\x01 \x01(\v2\x19.tradenest.trade.v1.TradeR\x06record\"\x15\n" +
 	"\x13ListHoldingsRequest\"O\n" +
 	"\x14ListHoldingsResponse\x127\n" +
 	"\bholdings\x18\x01 \x03(\v2\x1b.tradenest.trade.v1.HoldingR\bholdings\"\xc2\x02\n" +
@@ -895,7 +1068,7 @@ const file_trade_v1_trade_proto_rawDesc = "" +
 	"\arecords\x18\x01 \x03(\v2\x19.tradenest.trade.v1.TradeR\arecords\x12\x14\n" +
 	"\x05total\x18\x02 \x01(\x03R\x05total\x12\x12\n" +
 	"\x04page\x18\x03 \x01(\x05R\x04page\x12\x1b\n" +
-	"\tpage_size\x18\x04 \x01(\x05R\bpageSize\"\x93\x02\n" +
+	"\tpage_size\x18\x04 \x01(\x05R\bpageSize\"\xb2\x02\n" +
 	"\x05Trade\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x16\n" +
 	"\x06symbol\x18\x02 \x01(\tR\x06symbol\x12\x12\n" +
@@ -908,8 +1081,11 @@ const file_trade_v1_trade_proto_rawDesc = "" +
 	"\bcurrency\x18\t \x01(\tR\bcurrency\x12\x16\n" +
 	"\x06source\x18\n" +
 	" \x01(\tR\x06source\x12\x1b\n" +
-	"\ttime_zone\x18\v \x01(\tR\btimeZone2\xf7\x03\n" +
-	"\fTradeService\x12a\n" +
+	"\ttime_zone\x18\v \x01(\tR\btimeZone\x12\x1d\n" +
+	"\n" +
+	"asset_type\x18\f \x01(\tR\tassetType2\xd7\x04\n" +
+	"\fTradeService\x12^\n" +
+	"\vCreateTrade\x12&.tradenest.trade.v1.CreateTradeRequest\x1a'.tradenest.trade.v1.CreateTradeResponse\x12a\n" +
 	"\fImportTrades\x12'.tradenest.trade.v1.ImportTradesRequest\x1a(.tradenest.trade.v1.ImportTradesResponse\x12[\n" +
 	"\n" +
 	"ListTrades\x12%.tradenest.trade.v1.ListTradesRequest\x1a&.tradenest.trade.v1.ListTradesResponse\x12a\n" +
@@ -929,40 +1105,45 @@ func file_trade_v1_trade_proto_rawDescGZIP() []byte {
 	return file_trade_v1_trade_proto_rawDescData
 }
 
-var file_trade_v1_trade_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
+var file_trade_v1_trade_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
 var file_trade_v1_trade_proto_goTypes = []any{
-	(*ListHoldingsRequest)(nil),   // 0: tradenest.trade.v1.ListHoldingsRequest
-	(*ListHoldingsResponse)(nil),  // 1: tradenest.trade.v1.ListHoldingsResponse
-	(*Holding)(nil),               // 2: tradenest.trade.v1.Holding
-	(*SaveHoldingRequest)(nil),    // 3: tradenest.trade.v1.SaveHoldingRequest
-	(*SaveHoldingResponse)(nil),   // 4: tradenest.trade.v1.SaveHoldingResponse
-	(*DeleteHoldingRequest)(nil),  // 5: tradenest.trade.v1.DeleteHoldingRequest
-	(*DeleteHoldingResponse)(nil), // 6: tradenest.trade.v1.DeleteHoldingResponse
-	(*ImportTradesRequest)(nil),   // 7: tradenest.trade.v1.ImportTradesRequest
-	(*ImportTradesResponse)(nil),  // 8: tradenest.trade.v1.ImportTradesResponse
-	(*ListTradesRequest)(nil),     // 9: tradenest.trade.v1.ListTradesRequest
-	(*ListTradesResponse)(nil),    // 10: tradenest.trade.v1.ListTradesResponse
-	(*Trade)(nil),                 // 11: tradenest.trade.v1.Trade
+	(*CreateTradeRequest)(nil),    // 0: tradenest.trade.v1.CreateTradeRequest
+	(*CreateTradeResponse)(nil),   // 1: tradenest.trade.v1.CreateTradeResponse
+	(*ListHoldingsRequest)(nil),   // 2: tradenest.trade.v1.ListHoldingsRequest
+	(*ListHoldingsResponse)(nil),  // 3: tradenest.trade.v1.ListHoldingsResponse
+	(*Holding)(nil),               // 4: tradenest.trade.v1.Holding
+	(*SaveHoldingRequest)(nil),    // 5: tradenest.trade.v1.SaveHoldingRequest
+	(*SaveHoldingResponse)(nil),   // 6: tradenest.trade.v1.SaveHoldingResponse
+	(*DeleteHoldingRequest)(nil),  // 7: tradenest.trade.v1.DeleteHoldingRequest
+	(*DeleteHoldingResponse)(nil), // 8: tradenest.trade.v1.DeleteHoldingResponse
+	(*ImportTradesRequest)(nil),   // 9: tradenest.trade.v1.ImportTradesRequest
+	(*ImportTradesResponse)(nil),  // 10: tradenest.trade.v1.ImportTradesResponse
+	(*ListTradesRequest)(nil),     // 11: tradenest.trade.v1.ListTradesRequest
+	(*ListTradesResponse)(nil),    // 12: tradenest.trade.v1.ListTradesResponse
+	(*Trade)(nil),                 // 13: tradenest.trade.v1.Trade
 }
 var file_trade_v1_trade_proto_depIdxs = []int32{
-	2,  // 0: tradenest.trade.v1.ListHoldingsResponse.holdings:type_name -> tradenest.trade.v1.Holding
-	11, // 1: tradenest.trade.v1.ImportTradesResponse.preview:type_name -> tradenest.trade.v1.Trade
-	11, // 2: tradenest.trade.v1.ListTradesResponse.records:type_name -> tradenest.trade.v1.Trade
-	7,  // 3: tradenest.trade.v1.TradeService.ImportTrades:input_type -> tradenest.trade.v1.ImportTradesRequest
-	9,  // 4: tradenest.trade.v1.TradeService.ListTrades:input_type -> tradenest.trade.v1.ListTradesRequest
-	0,  // 5: tradenest.trade.v1.TradeService.ListHoldings:input_type -> tradenest.trade.v1.ListHoldingsRequest
-	3,  // 6: tradenest.trade.v1.TradeService.SaveHolding:input_type -> tradenest.trade.v1.SaveHoldingRequest
-	5,  // 7: tradenest.trade.v1.TradeService.DeleteHolding:input_type -> tradenest.trade.v1.DeleteHoldingRequest
-	8,  // 8: tradenest.trade.v1.TradeService.ImportTrades:output_type -> tradenest.trade.v1.ImportTradesResponse
-	10, // 9: tradenest.trade.v1.TradeService.ListTrades:output_type -> tradenest.trade.v1.ListTradesResponse
-	1,  // 10: tradenest.trade.v1.TradeService.ListHoldings:output_type -> tradenest.trade.v1.ListHoldingsResponse
-	4,  // 11: tradenest.trade.v1.TradeService.SaveHolding:output_type -> tradenest.trade.v1.SaveHoldingResponse
-	6,  // 12: tradenest.trade.v1.TradeService.DeleteHolding:output_type -> tradenest.trade.v1.DeleteHoldingResponse
-	8,  // [8:13] is the sub-list for method output_type
-	3,  // [3:8] is the sub-list for method input_type
-	3,  // [3:3] is the sub-list for extension type_name
-	3,  // [3:3] is the sub-list for extension extendee
-	0,  // [0:3] is the sub-list for field type_name
+	13, // 0: tradenest.trade.v1.CreateTradeResponse.record:type_name -> tradenest.trade.v1.Trade
+	4,  // 1: tradenest.trade.v1.ListHoldingsResponse.holdings:type_name -> tradenest.trade.v1.Holding
+	13, // 2: tradenest.trade.v1.ImportTradesResponse.preview:type_name -> tradenest.trade.v1.Trade
+	13, // 3: tradenest.trade.v1.ListTradesResponse.records:type_name -> tradenest.trade.v1.Trade
+	0,  // 4: tradenest.trade.v1.TradeService.CreateTrade:input_type -> tradenest.trade.v1.CreateTradeRequest
+	9,  // 5: tradenest.trade.v1.TradeService.ImportTrades:input_type -> tradenest.trade.v1.ImportTradesRequest
+	11, // 6: tradenest.trade.v1.TradeService.ListTrades:input_type -> tradenest.trade.v1.ListTradesRequest
+	2,  // 7: tradenest.trade.v1.TradeService.ListHoldings:input_type -> tradenest.trade.v1.ListHoldingsRequest
+	5,  // 8: tradenest.trade.v1.TradeService.SaveHolding:input_type -> tradenest.trade.v1.SaveHoldingRequest
+	7,  // 9: tradenest.trade.v1.TradeService.DeleteHolding:input_type -> tradenest.trade.v1.DeleteHoldingRequest
+	1,  // 10: tradenest.trade.v1.TradeService.CreateTrade:output_type -> tradenest.trade.v1.CreateTradeResponse
+	10, // 11: tradenest.trade.v1.TradeService.ImportTrades:output_type -> tradenest.trade.v1.ImportTradesResponse
+	12, // 12: tradenest.trade.v1.TradeService.ListTrades:output_type -> tradenest.trade.v1.ListTradesResponse
+	3,  // 13: tradenest.trade.v1.TradeService.ListHoldings:output_type -> tradenest.trade.v1.ListHoldingsResponse
+	6,  // 14: tradenest.trade.v1.TradeService.SaveHolding:output_type -> tradenest.trade.v1.SaveHoldingResponse
+	8,  // 15: tradenest.trade.v1.TradeService.DeleteHolding:output_type -> tradenest.trade.v1.DeleteHoldingResponse
+	10, // [10:16] is the sub-list for method output_type
+	4,  // [4:10] is the sub-list for method input_type
+	4,  // [4:4] is the sub-list for extension type_name
+	4,  // [4:4] is the sub-list for extension extendee
+	0,  // [0:4] is the sub-list for field type_name
 }
 
 func init() { file_trade_v1_trade_proto_init() }
@@ -976,7 +1157,7 @@ func file_trade_v1_trade_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_trade_v1_trade_proto_rawDesc), len(file_trade_v1_trade_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   12,
+			NumMessages:   14,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

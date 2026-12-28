@@ -56,25 +56,6 @@ func (mr *MockTradeDAOMockRecorder) Count(arg0, arg1 interface{}, arg2 ...interf
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Count", reflect.TypeOf((*MockTradeDAO)(nil).Count), varargs...)
 }
 
-// Create mocks base method.
-func (m *MockTradeDAO) Create(arg0 context.Context, arg1 *model.Trade, arg2 ...db.Option) error {
-	m.ctrl.T.Helper()
-	varargs := []interface{}{arg0, arg1}
-	for _, a := range arg2 {
-		varargs = append(varargs, a)
-	}
-	ret := m.ctrl.Call(m, "Create", varargs...)
-	ret0, _ := ret[0].(error)
-	return ret0
-}
-
-// Create indicates an expected call of Create.
-func (mr *MockTradeDAOMockRecorder) Create(arg0, arg1 interface{}, arg2 ...interface{}) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	varargs := append([]interface{}{arg0, arg1}, arg2...)
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Create", reflect.TypeOf((*MockTradeDAO)(nil).Create), varargs...)
-}
-
 // Delete mocks base method.
 func (m *MockTradeDAO) Delete(arg0 context.Context, arg1 *model.TradeFilter) (int64, error) {
 	m.ctrl.T.Helper()
@@ -130,19 +111,19 @@ func (mr *MockTradeDAOMockRecorder) FindOne(arg0, arg1 interface{}, arg2 ...inte
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "FindOne", reflect.TypeOf((*MockTradeDAO)(nil).FindOne), varargs...)
 }
 
-// Import mocks base method.
-func (m *MockTradeDAO) Import(arg0 context.Context, arg1 []*model.Trade) (int64, error) {
+// Record mocks base method.
+func (m *MockTradeDAO) Record(arg0 context.Context, arg1 []*model.Trade) (int64, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Import", arg0, arg1)
+	ret := m.ctrl.Call(m, "Record", arg0, arg1)
 	ret0, _ := ret[0].(int64)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
-// Import indicates an expected call of Import.
-func (mr *MockTradeDAOMockRecorder) Import(arg0, arg1 interface{}) *gomock.Call {
+// Record indicates an expected call of Record.
+func (mr *MockTradeDAOMockRecorder) Record(arg0, arg1 interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Import", reflect.TypeOf((*MockTradeDAO)(nil).Import), arg0, arg1)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Record", reflect.TypeOf((*MockTradeDAO)(nil).Record), arg0, arg1)
 }
 
 // Update mocks base method.

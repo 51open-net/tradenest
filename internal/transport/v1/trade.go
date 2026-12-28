@@ -35,6 +35,32 @@ func (s *TradeService) currentUser(ctx context.Context) (int64, error) {
 	return session.User.ID, nil
 }
 
+func (s *TradeService) CreateTrade(ctx context.Context, req *tradev1.CreateTradeRequest) (*tradev1.CreateTradeResponse, error) {
+	id, err := s.currentUser(ctx)
+	if err != nil {
+		return nil, err
+	}
+	at := time.Now()
+	if req.GetTradedAt() != "" {
+		at, err = time.Parse(time.RFC3339, req.GetTradedAt())
+		if err != nil {
+			return nil, connect.NewError(connect.CodeInvalidArgument, "成交时间无效")
+		}
+	}
+	record, err := s.trades.Create(ctx, id, model.Details{
+		Symbol: req.GetSymbol(), Name: req.GetName(), Currency: req.GetCurrency(), AssetType: req.GetAssetType(),
+		Action: model.Action(req.GetAction()), Price: req.GetPrice(), Quantity: req.GetQuantity(),
+		Strategy: req.GetStrategy(), TradedAt: at,
+	})
+	if errors.Is(err, trade.ErrInvalidTrade) {
+		return nil, connect.NewError(connect.CodeInvalidArgument, strings.TrimPrefix(err.Error(), trade.ErrInvalidTrade.Error()+": "))
+	}
+	if err != nil {
+		return nil, connect.NewError(connect.CodeInternal, "交易保存失败，请稍后重试")
+	}
+	return &tradev1.CreateTradeResponse{Record: tradeRow(record)}, nil
+}
+
 func (s *TradeService) ImportTrades(ctx context.Context, req *tradev1.ImportTradesRequest) (*tradev1.ImportTradesResponse, error) {
 	id, err := s.currentUser(ctx)
 	if err != nil {
@@ -74,7 +100,13 @@ func (s *TradeService) ListTrades(ctx context.Context, req *tradev1.ListTradesRe
 func tradeRows(records []*model.Trade) []*tradev1.Trade {
 	result := make([]*tradev1.Trade, 0, len(records))
 	for _, r := range records {
-		result = append(result, &tradev1.Trade{Id: r.ID, Name: r.Name, Symbol: r.Symbol, Action: string(r.Action), Price: r.Price, Quantity: r.Quantity, TradedAt: r.TradedAt.Format(time.RFC3339Nano), Market: r.Market, Currency: r.Currency, Source: r.Source, TimeZone: r.TimeZone})
+		result = append(result, tradeRow(r))
 	}
 	return result
+}
+
+func tradeRow(r *model.Trade) *tradev1.Trade {
+	return &tradev1.Trade{Id: r.ID, Name: r.Name, Symbol: r.Symbol, AssetType: r.AssetType, Action: string(r.Action),
+		Price: r.Price, Quantity: r.Quantity, TradedAt: r.TradedAt.Format(time.RFC3339Nano), Market: r.Market,
+		Currency: r.Currency, Source: r.Source, TimeZone: r.TimeZone}
 }

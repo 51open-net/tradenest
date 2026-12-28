@@ -9,6 +9,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/golang/mock/gomock"
 	"github.com/samber/do/v2"
@@ -50,10 +51,19 @@ func TestTradeRoutes(t *testing.T) {
 	const list = tradev1connect.TradeServiceListTradesProcedure
 	post(upload, "{}", false, 401, "unauthenticated")
 	post(list, "{}", false, 401, "unauthenticated")
+	const create = tradev1connect.TradeServiceCreateTradeProcedure
+	post(create, "{}", false, 401, "unauthenticated")
 
 	session := user.Session{}
 	session.User.ID = 7
-	users.EXPECT().Current(gomock.Any(), "session").Return(session, nil).Times(3)
+	users.EXPECT().Current(gomock.Any(), "session").Return(session, nil).Times(5)
+	d := model.Details{Symbol: "510300", AssetType: "etf", Currency: "CNY", Price: "1.25", Quantity: 100, Action: model.ActionBuy, TradedAt: time.Date(2026, 1, 1, 1, 0, 0, 0, time.UTC)}
+	const buy = `{"symbol":"510300","assetType":"etf","currency":"CNY","price":"1.25","quantity":"100","action":"buy","tradedAt":"2026-01-01T01:00:00Z"}`
+	trades.EXPECT().Create(gomock.Any(), int64(7), d).Return(&model.Trade{Details: d}, nil)
+	post(create, buy, true, 200, `"assetType":"etf"`)
+	d.Action = model.ActionSell
+	trades.EXPECT().Create(gomock.Any(), int64(7), d).Return(nil, fmt.Errorf("%w: 持仓不足", trade.ErrInvalidTrade))
+	post(create, strings.Replace(buy, "buy", "sell", 1), true, 400, "持仓不足")
 	file := []byte("sample")
 	row := &model.Trade{Source: "futu", Details: model.Details{Symbol: "01234"}}
 	for _, confirm := range []bool{false, true} {

@@ -7,6 +7,7 @@ type Trade = {
   id: string
   name?: string
   symbol: string
+  assetType?: string
   action: string
   price: string
   quantity: string
@@ -19,6 +20,7 @@ type Trade = {
 type Summary = { eligible?: number; skipped?: number; imported?: number; preview?: Trade[] }
 
 const actions: Record<string, string> = { buy: '买入', sell: '卖出', add: '加仓', reduce: '减仓' }
+const types: Record<string, string> = { stock: '股票', fund: '基金', etf: 'ETF' }
 const zones: Record<string, string> = { 'Asia/Hong_Kong': '香港', 'America/New_York': '美东', 'Asia/Shanghai': '北京' }
 const rows = ref<Trade[]>([])
 const page = ref(1)
@@ -138,8 +140,8 @@ async function confirmImport() {
     <div class="section-toolbar">
       <form class="filters" @submit.prevent="load()">
         <div class="search-field">
-          <input v-model="symbol" type="search" aria-label="股票代码" placeholder="输入完整股票代码" :disabled="loading" @search="load()" />
-          <button class="icon-button" aria-label="搜索股票" :disabled="loading"><Search :size="16" /></button>
+          <input v-model="symbol" type="search" aria-label="证券代码" placeholder="输入完整证券代码" :disabled="loading" @search="load()" />
+          <button class="icon-button" aria-label="搜索证券" :disabled="loading"><Search :size="16" /></button>
         </div>
         <select v-model="action" class="secondary-button" aria-label="交易动作" :disabled="loading" @change="load()">
           <option value="">全部动作</option>
@@ -161,10 +163,11 @@ async function confirmImport() {
     </div>
     <div v-else class="scroll">
       <table>
-        <thead><tr><th>股票</th><th>市场</th><th>动作</th><th class="number">价格</th><th class="number">已成交</th><th>时间</th><th>数据来源</th></tr></thead>
+        <thead><tr><th>证券</th><th>类型</th><th>市场</th><th>动作</th><th class="number">价格</th><th class="number">已成交</th><th>时间</th><th>数据来源</th></tr></thead>
         <tbody>
           <tr v-for="row in rows" :key="row.id">
             <td><strong>{{ row.name || row.symbol }}</strong><small v-if="row.name">{{ row.symbol }}</small></td>
+            <td>{{ types[row.assetType || ''] || '－' }}</td>
             <td>{{ row.market || '－' }}</td>
             <td :class="['buy','add'].includes(row.action) ? 'buy' : 'sell'">{{ actions[row.action] }}</td>
             <td class="number">{{ row.price }} {{ row.currency }}</td>
@@ -219,7 +222,7 @@ async function confirmImport() {
         </table>
       </div>
     </div>
-    <p>以已成交数量、订单价格和下单时间记账。订单价格与下单时间可能和实际成交有差异。确认时自动跳过重复记录。</p>
+    <p>确认后，新增订单将更新当前持仓，重复记录会跳过。请勿重复计入期初持仓已包含的交易。订单价格与下单时间可能和实际成交有差异。</p>
     <p v-if="importError" role="alert">{{ importError }}</p>
     <div class="modal-actions">
       <button class="secondary-button" :disabled="busy" @click="dialog?.close()">取消</button>

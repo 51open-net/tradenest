@@ -38,8 +38,29 @@ func (s *Service) Create(ctx context.Context, userID int64, details model.Detail
 	if err := normalize(&details); err != nil {
 		return nil, err
 	}
+	details.Symbol = strings.ToUpper(details.Symbol)
+	details.Name = strings.TrimSpace(details.Name)
+	details.Currency = strings.ToUpper(strings.TrimSpace(details.Currency))
+	if details.AssetType == "" {
+		details.AssetType = "stock"
+	}
+	if details.Currency == "" {
+		details.Currency = "CNY"
+	}
+	if !utf8.ValidString(details.Name) || utf8.RuneCountInString(details.Name) > 128 {
+		return nil, fmt.Errorf("%w: 名称不能超过 128 个字符", trade.ErrInvalidTrade)
+	}
+	if details.AssetType != "stock" && details.AssetType != "fund" && details.AssetType != "etf" {
+		return nil, fmt.Errorf("%w: 请选择股票、基金或 ETF", trade.ErrInvalidTrade)
+	}
+	if details.Currency != "CNY" && details.Currency != "HKD" && details.Currency != "USD" {
+		return nil, fmt.Errorf("%w: 币种无效", trade.ErrInvalidTrade)
+	}
 	record := &model.Trade{UserID: userID, Details: details}
-	if err := s.trades.Create(ctx, record); err != nil {
+	if _, err := s.trades.Record(ctx, []*model.Trade{record}); err != nil {
+		if errors.Is(err, trade.ErrInvalidTrade) {
+			return nil, err
+		}
 		return nil, fmt.Errorf("create trade: %w", err)
 	}
 	return record, nil

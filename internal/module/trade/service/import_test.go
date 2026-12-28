@@ -42,7 +42,7 @@ func TestFutuImport(t *testing.T) {
 		t.Fatalf("unexpected US order: %+v", us)
 	}
 	for _, added := range []int64{3, 0} {
-		dao.EXPECT().Import(ctx, preview.Preview).Return(added, nil)
+		dao.EXPECT().Record(ctx, preview.Preview).Return(added, nil)
 		result, err := s.Import(ctx, 7, "futu", file, true)
 		if err != nil || result.Imported != int(added) || result.Eligible != 3 || result.Skipped != 1 {
 			t.Fatalf("import = %+v, %v", result, err)

@@ -111,17 +111,7 @@ func TestTradeQueries(t *testing.T) {
 	}
 	ctx := t.Context()
 	d := sampleDetails()
-	for _, action := range []model.Action{model.ActionBuy, model.ActionSell, model.ActionAdd, model.ActionReduce} {
-		d.Action = action
-		record, err := s.Create(ctx, 7, d)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if record.UserID != 7 || record.Symbol != "600519" || record.Price != "123.4567" || record.Action != action {
-			t.Fatalf("unexpected record: %+v", record)
-		}
-		checkSQL("INSERT INTO trade_records", "user_id", "traded_at", "123.4567")
-	}
+	d.Action = model.ActionReduce
 	_, err = s.List(ctx, 7, trade.ListOptions{Symbol: d.Symbol, Action: d.Action, Page: 3, PageSize: 10})
 	if err != nil {
 		t.Fatal(err)

@@ -46,8 +46,11 @@ func (s *Service) Import(ctx context.Context, userID int64, source string, file 
 		return result, nil
 	}
 	if len(records) > 0 {
-		count, err := s.trades.Import(ctx, records)
+		count, err := s.trades.Record(ctx, records)
 		if err != nil {
+			if errors.Is(err, trade.ErrInvalidTrade) {
+				return trade.ImportResult{}, err
+			}
 			return trade.ImportResult{}, fmt.Errorf("import trades: %w", err)
 		}
 		result.Imported = int(count)
@@ -193,8 +196,8 @@ func futuOrder(get func(string) string, zones map[string]*time.Location) (*model
 		return nil, errors.New("下单时间格式错误")
 	}
 	record := &model.Trade{
-		Source: trade.SourceFutu, Name: get("名称"), Market: get("市场"), Currency: get("币种"), TimeZone: zone,
-		Details: model.Details{Symbol: get("代码"), Action: action, Price: price, Quantity: quantity, TradedAt: at},
+		Source: trade.SourceFutu, Market: get("市场"), TimeZone: zone,
+		Details: model.Details{Symbol: get("代码"), Name: get("名称"), Currency: get("币种"), Action: action, Price: price, Quantity: quantity, TradedAt: at},
 	}
 	if utf8.RuneCountInString(record.Name) > 128 || utf8.RuneCountInString(record.Market) > 32 || utf8.RuneCountInString(record.Currency) > 16 {
 		return nil, errors.New("名称、市场或币种过长")
