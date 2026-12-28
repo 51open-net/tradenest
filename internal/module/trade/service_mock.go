@@ -64,6 +64,20 @@ func (mr *MockServiceMockRecorder) Delete(ctx, userID, id interface{}) *gomock.C
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Delete", reflect.TypeOf((*MockService)(nil).Delete), ctx, userID, id)
 }
 
+// DeleteHolding mocks base method.
+func (m *MockService) DeleteHolding(ctx context.Context, userID, id int64) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "DeleteHolding", ctx, userID, id)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// DeleteHolding indicates an expected call of DeleteHolding.
+func (mr *MockServiceMockRecorder) DeleteHolding(ctx, userID, id interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteHolding", reflect.TypeOf((*MockService)(nil).DeleteHolding), ctx, userID, id)
+}
+
 // Get mocks base method.
 func (m *MockService) Get(ctx context.Context, userID, id int64) (*model.Trade, error) {
 	m.ctrl.T.Helper()
@@ -107,6 +121,36 @@ func (m *MockService) List(ctx context.Context, userID int64, opts ListOptions) 
 func (mr *MockServiceMockRecorder) List(ctx, userID, opts interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "List", reflect.TypeOf((*MockService)(nil).List), ctx, userID, opts)
+}
+
+// ListHoldings mocks base method.
+func (m *MockService) ListHoldings(ctx context.Context, userID int64) ([]*model.Holding, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ListHoldings", ctx, userID)
+	ret0, _ := ret[0].([]*model.Holding)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ListHoldings indicates an expected call of ListHoldings.
+func (mr *MockServiceMockRecorder) ListHoldings(ctx, userID interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListHoldings", reflect.TypeOf((*MockService)(nil).ListHoldings), ctx, userID)
+}
+
+// SaveHolding mocks base method.
+func (m *MockService) SaveHolding(ctx context.Context, userID int64, holding model.Holding) (int64, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "SaveHolding", ctx, userID, holding)
+	ret0, _ := ret[0].(int64)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// SaveHolding indicates an expected call of SaveHolding.
+func (mr *MockServiceMockRecorder) SaveHolding(ctx, userID, holding interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SaveHolding", reflect.TypeOf((*MockService)(nil).SaveHolding), ctx, userID, holding)
 }
 
 // Update mocks base method.

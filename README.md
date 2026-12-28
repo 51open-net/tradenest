@@ -48,6 +48,16 @@ make generate
 
 登录接口使用 Connect 协议，服务定义是 `tradenest.auth.v1.AuthService`，包括 `Login`、`Logout` 和 `CurrentSession` 三个 unary RPC。
 
+交易记录默认每页显示 20 条，可切换为 10、50 或 100 条。切换筛选条件或每页条数后从第一页开始显示。
+
+### 我的持仓
+
+升级后先执行 `go run ./cmd db migrate`。登录后进入「我的持仓 → 新增持仓」，选择股票、基金或 ETF，填写代码、币种、持仓数量和单位成本，名称与现价（基金为单位净值）选填。数量须大于零，价格和成本可为零，最多支持 6 位小数。支持人民币、港元和美元。
+
+每个用户在同一资产类型、代码和币种下只保留一条持仓，可在列表中编辑或删除。持仓独立于交易记录，导入交易不会改变持仓。价格需手动更新，填写后按原币种显示市值和浮动盈亏，成本为零时不计算收益率。总览展示最近更新的四条持仓。
+
+登录后可调用 `tradenest.trade.v1.TradeService` 的 `ListHoldings`、`SaveHolding` 和 `DeleteHolding`。保存时省略 ID 或传零表示新增，传已有 ID 表示完整更新，数量和价格使用十进制字符串。
+
 ### 导入富途牛牛交易记录
 
 登录后台，进入「交易记录 → 导入交易记录」，选择「富途牛牛」，上传导出的交易历史 CSV。支持带 BOM 的 UTF-16 制表符文件及 UTF-8 文件，单次最多 2 MB、10,000 条订单。预览显示前五笔可导入订单，确认后整批写入当前账户。
@@ -64,7 +74,7 @@ make generate
 go run ./cmd db migrate --config configs/config.toml
 ```
 
-命令使用 GORM AutoMigrate 创建缺失的用户表 `user_users`、会话表 `user_sessions` 和交易表 `trade_records`。
+命令使用 GORM AutoMigrate 创建缺失的用户表 `user_users`、会话表 `user_sessions`、交易表 `trade_records` 和持仓表 `trade_holdings`。
 可重复执行，已有表的字段和索引可能会随模型变更而更新。执行时无需启动 HTTP 服务，也不会创建用户。
 
 ### 新增用户

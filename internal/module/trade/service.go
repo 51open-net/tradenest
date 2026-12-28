@@ -8,8 +8,11 @@ import (
 )
 
 var (
-	ErrInvalidTrade = errors.New("invalid trade")
-	ErrNotFound     = errors.New("trade not found")
+	ErrInvalidTrade     = errors.New("invalid trade")
+	ErrNotFound         = errors.New("trade not found")
+	ErrInvalidHolding   = errors.New("invalid holding")
+	ErrDuplicateHolding = errors.New("duplicate holding")
+	ErrHoldingNotFound  = errors.New("holding not found")
 )
 
 type ListOptions struct {
@@ -20,9 +23,9 @@ type ListOptions struct {
 }
 
 type ListResult struct {
-	Records []*model.Trade
-	Total int64
-	Page int64
+	Records  []*model.Trade
+	Total    int64
+	Page     int64
 	PageSize int64
 }
 
@@ -39,6 +42,9 @@ type ImportResult struct {
 
 // Service scopes every operation to the authenticated user's ID.
 type Service interface {
+	ListHoldings(ctx context.Context, userID int64) ([]*model.Holding, error)
+	SaveHolding(ctx context.Context, userID int64, holding model.Holding) (int64, error)
+	DeleteHolding(ctx context.Context, userID, id int64) error
 	Import(ctx context.Context, userID int64, source string, file []byte, confirm bool) (ImportResult, error)
 	Create(ctx context.Context, userID int64, details model.Details) (*model.Trade, error)
 	Get(ctx context.Context, userID, id int64) (*model.Trade, error)

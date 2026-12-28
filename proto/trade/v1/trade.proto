@@ -7,7 +7,48 @@ option go_package = "github.com/51open-net/tradenest/pkg/gen/trade/v1;tradev1";
 service TradeService {
   rpc ImportTrades(ImportTradesRequest) returns (ImportTradesResponse);
   rpc ListTrades(ListTradesRequest) returns (ListTradesResponse);
+  rpc ListHoldings(ListHoldingsRequest) returns (ListHoldingsResponse);
+  rpc SaveHolding(SaveHoldingRequest) returns (SaveHoldingResponse);
+  rpc DeleteHolding(DeleteHoldingRequest) returns (DeleteHoldingResponse);
 }
+
+message ListHoldingsRequest {}
+message ListHoldingsResponse {
+  repeated Holding holdings = 1;
+}
+
+message Holding {
+  int64 id = 1;
+  string asset_type = 2;
+  string symbol = 3;
+  string name = 4;
+  string currency = 5;
+  string quantity = 6;
+  string cost_price = 7;
+  string current_price = 8;
+  string market_value = 9;
+  string profit = 10;
+  string return_percent = 11;
+}
+
+message SaveHoldingRequest {
+  // Zero creates a holding. Positive IDs update an existing holding.
+  int64 id = 1;
+  string asset_type = 2;
+  string symbol = 3;
+  string name = 4;
+  string currency = 5;
+  string quantity = 6;
+  string cost_price = 7;
+  string current_price = 8;
+}
+message SaveHoldingResponse {
+  int64 id = 1;
+}
+message DeleteHoldingRequest {
+  int64 id = 1;
+}
+message DeleteHoldingResponse {}
 
 message ImportTradesRequest {
   string source = 1;

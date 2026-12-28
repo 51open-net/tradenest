@@ -99,7 +99,7 @@ func TestTradeQueries(t *testing.T) {
 		t.Helper()
 		query := strings.ReplaceAll(output.String(), "`", "")
 		// An unchanged update may trigger a second query to check ownership.
-		if strings.Contains(query, "UPDATE trade_records") {
+		if strings.Contains(query, "UPDATE trade_") {
 			query, _, _ = strings.Cut(query, "SELECT ")
 		}
 		for _, part := range parts {
@@ -126,11 +126,12 @@ func TestTradeQueries(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	checkSQL("WHERE user_id = 7 AND symbol = '600519' AND action = 'reduce'", "ORDER BY traded_at DESC,id DESC LIMIT 10 OFFSET 20")
+	scopeSQL := "WHERE user_id = 7 AND symbol = '600519' AND action = 'reduce'"
+	checkSQL("SELECT count(*) FROM trade_records "+scopeSQL, scopeSQL+" ORDER BY traded_at DESC,id DESC LIMIT 10")
 	if _, err := s.List(ctx, 7, trade.ListOptions{}); err != nil {
 		t.Fatal(err)
 	}
-	checkSQL("WHERE user_id = 7 ORDER BY", "LIMIT 15")
+	checkSQL("WHERE user_id = 7 ORDER BY", "LIMIT 20")
 	const scope = "WHERE id = 42 AND user_id = 7"
 	if _, err := s.Get(ctx, 7, 42); err != nil {
 		t.Fatal(err)
@@ -144,6 +145,51 @@ func TestTradeQueries(t *testing.T) {
 		t.Fatalf("delete with no affected rows: %v", err)
 	}
 	checkSQL("DELETE FROM trade_records " + scope)
+
+	holding := model.Holding{UserID: 99, AssetType: "fund", Symbol: " 000001 ", Currency: "cny", Quantity: "100.125", CostPrice: "1.25"}
+	if _, err := s.SaveHolding(ctx, 7, holding); err != nil {
+		t.Fatal(err)
+	}
+	checkSQL("INSERT INTO trade_holdings", "user_id", ",7,'fund'", "'000001'", "'CNY'", "'100.125'")
+	if _, err := s.ListHoldings(ctx, 7); err != nil {
+		t.Fatal(err)
+	}
+	checkSQL("SELECT * FROM trade_holdings WHERE user_id = 7 ORDER BY updated_at DESC,id DESC")
+	holding.ID = 42
+	if _, err := s.SaveHolding(ctx, 7, holding); err != nil {
+		t.Fatal(err)
+	}
+	checkSQL("UPDATE trade_holdings SET", "current_price=NULL", scope)
+	if err := s.DeleteHolding(ctx, 7, 42); !errors.Is(err, trade.ErrHoldingNotFound) {
+		t.Fatalf("delete missing holding: %v", err)
+	}
+	checkSQL("DELETE FROM trade_holdings " + scope)
+}
+
+func TestListPagination(t *testing.T) {
+	for _, tc := range []struct {
+		name                                  string
+		total, page, size, wantPage, wantSize int64
+	}{
+		{"empty", 0, 0, 0, 1, 20},
+		{"single full page", 20, 2, 0, 1, 20},
+		{"partial last page", 21, 2, 0, 2, 20},
+		{"full last page", 40, 3, 20, 2, 20},
+		{"custom size", 51, 4, 50, 2, 50},
+		{"limit", 300, 2, 500, 2, 100},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			dao := trade.NewMockTradeDAO(gomock.NewController(t))
+			s := &Service{trades: dao}
+			filter := &model.TradeFilter{UserID: db.Eq[int64](7), Symbol: db.Eq("00123"), Action: db.Eq(model.ActionBuy)}
+			dao.EXPECT().Count(t.Context(), filter).Return(tc.total, nil)
+			dao.EXPECT().Find(t.Context(), filter, gomock.Any(), gomock.Any()).Return(nil, nil)
+			result, err := s.List(t.Context(), 7, trade.ListOptions{Page: tc.page, PageSize: tc.size, Symbol: " 00123 ", Action: model.ActionBuy})
+			if err != nil || result.Total != tc.total || result.Page != tc.wantPage || result.PageSize != tc.wantSize {
+				t.Fatalf("List = %+v, error = %v", result, err)
+			}
+		})
+	}
 }
 
 func TestUnchangedUpdate(t *testing.T) {

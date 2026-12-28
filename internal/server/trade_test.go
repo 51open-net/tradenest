@@ -69,6 +69,29 @@ func TestTradeRoutes(t *testing.T) {
 		body := fmt.Sprintf("{\"source\":\"futu\",\"file\":%q,\"confirm\":%t}", base64.StdEncoding.EncodeToString(file), confirm)
 		post(upload, body, true, 200, want)
 	}
-	trades.EXPECT().List(gomock.Any(), int64(7), trade.ListOptions{Page: 1, PageSize: 20}).Return([]*model.Trade{row}, nil)
-	post(list, "{\"page\":1}", true, 200, "01234")
+	trades.EXPECT().List(gomock.Any(), int64(7), trade.ListOptions{Page: 2, PageSize: 10}).Return(trade.ListResult{
+		Records: []*model.Trade{row}, Page: 2, PageSize: 10, Total: 11,
+	}, nil)
+	post(list, `{"page":2,"pageSize":10}`, true, 200, `"total":"11"`)
+
+	const saveHolding = tradev1connect.TradeServiceSaveHoldingProcedure
+	const listHoldings = tradev1connect.TradeServiceListHoldingsProcedure
+	const deleteHolding = tradev1connect.TradeServiceDeleteHoldingProcedure
+	for _, path := range []string{saveHolding, listHoldings, deleteHolding} {
+		post(path, "{}", false, 401, "unauthenticated")
+	}
+	users.EXPECT().Current(gomock.Any(), "session").Return(session, nil).Times(5)
+	price := "1.50"
+	details := model.Holding{AssetType: "etf", Symbol: "510300", Currency: "CNY", Quantity: "100", CostPrice: "1.25", CurrentPrice: &price}
+	const body = `{"assetType":"etf","symbol":"510300","currency":"CNY","quantity":"100","costPrice":"1.25","currentPrice":"1.50"}`
+	trades.EXPECT().SaveHolding(gomock.Any(), int64(7), details).Return(int64(42), nil)
+	post(saveHolding, body, true, 200, `"id":"42"`)
+	trades.EXPECT().SaveHolding(gomock.Any(), int64(7), details).Return(int64(0), trade.ErrDuplicateHolding)
+	post(saveHolding, body, true, 409, "already_exists")
+	trades.EXPECT().ListHoldings(gomock.Any(), int64(7)).Return([]*model.Holding{&details}, nil)
+	post(listHoldings, "{}", true, 200, `"returnPercent":"20.00"`)
+	trades.EXPECT().DeleteHolding(gomock.Any(), int64(7), int64(42)).Return(nil)
+	post(deleteHolding, `{"id":"42"}`, true, 200, "{}")
+	trades.EXPECT().DeleteHolding(gomock.Any(), int64(7), int64(42)).Return(trade.ErrHoldingNotFound)
+	post(deleteHolding, `{"id":"42"}`, true, 404, "not_found")
 }

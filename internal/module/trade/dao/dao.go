@@ -32,7 +32,7 @@ func (d *tradeDAO) Import(ctx context.Context, records []*model.Trade) (int64, e
 	return imported, nil
 }
 
-// Migrate prepares the trade journal table and its indexes.
+// Migrate prepares the trade journal and holdings tables.
 func Migrate(conn *gorm.DB) error {
-	return conn.AutoMigrate(&model.Trade{})
+	return conn.AutoMigrate(&model.Trade{}, &model.Holding{})
 }

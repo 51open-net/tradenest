@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import { request } from './tradeApi'
 import { Check, ChevronLeft, ChevronRight, FileSpreadsheet, ReceiptText, Search, Upload, X } from '@lucide/vue'
 
 type Trade = {
@@ -42,16 +43,6 @@ const importError = ref('')
 const summary = ref<Summary>()
 const fileName = ref('')
 let content = ''
-
-async function request<T>(method: string, body: object): Promise<T> {
-  const response = await fetch('/tradenest.trade.v1.TradeService/' + method, {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
-  })
-  if (!response.headers.get('content-type')?.includes('application/json')) throw new Error('无法连接交易服务')
-  const result = await response.json()
-  if (!response.ok) throw new Error(result.message || '请求失败，请重试')
-  return result
-}
 
 async function load(target = 1, query = symbol.value.trim()) {
   if (loading.value) return

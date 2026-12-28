@@ -19,7 +19,8 @@ import (
 )
 
 type Service struct {
-	trades trade.TradeDAO
+	trades   trade.TradeDAO
+	holdings *db.BaseDAO[model.Holding, model.HoldingFilter]
 }
 
 func New(i do.Injector) (trade.Service, error) {
@@ -27,7 +28,7 @@ func New(i do.Injector) (trade.Service, error) {
 	if err != nil {
 		return nil, fmt.Errorf("get trade database: %w", err)
 	}
-	return &Service{trades: dao.NewTradeDao(conn)}, nil
+	return &Service{trades: dao.NewTradeDao(conn), holdings: db.NewBaseDAO[model.Holding, model.HoldingFilter](conn)}, nil
 }
 
 func (s *Service) Create(ctx context.Context, userID int64, details model.Details) (*model.Trade, error) {
