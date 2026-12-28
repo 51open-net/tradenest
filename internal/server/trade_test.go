@@ -16,6 +16,7 @@ import (
 
 	"github.com/51open-net/tradenest/internal/config"
 	"github.com/51open-net/tradenest/internal/module/market"
+	marketmodel "github.com/51open-net/tradenest/internal/module/market/model"
 	"github.com/51open-net/tradenest/internal/module/trade"
 	"github.com/51open-net/tradenest/internal/module/trade/model"
 	"github.com/51open-net/tradenest/internal/module/user"
@@ -66,9 +67,15 @@ func TestTradeRoutes(t *testing.T) {
 		marketv1connect.MarketServiceUnfollowStockProcedure,
 		marketv1connect.MarketServiceRefreshQuotesProcedure,
 		marketv1connect.MarketServicePullMinutesProcedure,
+		marketv1connect.MarketServiceGetKLinesProcedure,
 	} {
 		post(path, "{}", false, 401, "unauthenticated")
 	}
+	users.EXPECT().Current(gomock.Any(), "session").Return(session, nil)
+	markets.EXPECT().GetKLines(gomock.Any(), int64(7), "AAPL", "2025-07-07").Return(market.KLines{
+		Day: &marketmodel.DayKLine{OpenTime: time.Date(2025, 7, 7, 4, 0, 0, 0, time.UTC), Close: "120"},
+	}, nil)
+	post(marketv1connect.MarketServiceGetKLinesProcedure, `{"symbol":"AAPL","date":"2025-07-07"}`, true, 200, `"provisional":true`)
 	users.EXPECT().Current(gomock.Any(), "session").Return(session, nil)
 	markets.EXPECT().Follow(gomock.Any(), int64(7), "?").Return(market.ErrSymbol)
 	post(marketv1connect.MarketServiceFollowStockProcedure, `{"symbol":"?"}`, true, 400, "invalid_argument")

@@ -37,6 +37,8 @@ const (
 	MarketServiceRefreshQuotesProcedure = "/tradenest.market.v1.MarketService/RefreshQuotes"
 	// MarketServicePullMinutesProcedure is the procedure name of the MarketService's PullMinutes RPC.
 	MarketServicePullMinutesProcedure = "/tradenest.market.v1.MarketService/PullMinutes"
+	// MarketServiceGetKLinesProcedure is the procedure name of the MarketService's GetKLines RPC.
+	MarketServiceGetKLinesProcedure = "/tradenest.market.v1.MarketService/GetKLines"
 )
 
 var (
@@ -75,6 +77,13 @@ var (
 			Procedure:  MarketServicePullMinutesProcedure,
 		}
 	})
+	marketServiceGetKLinesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_market_v1_market_proto.Services().ByName("MarketService").Methods().ByName("GetKLines"),
+			Procedure:  MarketServiceGetKLinesProcedure,
+		}
+	})
 )
 
 // MarketServiceClient is a client for the tradenest.market.v1.MarketService service.
@@ -84,6 +93,7 @@ type MarketServiceClient interface {
 	UnfollowStock(context.Context, *v1.UnfollowStockRequest) (*v1.Watchlist, error)
 	RefreshQuotes(context.Context, *v1.RefreshQuotesRequest) (*v1.Watchlist, error)
 	PullMinutes(context.Context, *v1.PullMinutesRequest) (*v1.PullMinutesResponse, error)
+	GetKLines(context.Context, *v1.GetKLinesRequest) (*v1.GetKLinesResponse, error)
 }
 
 // NewMarketServiceClient constructs a client for the tradenest.market.v1.MarketService service.
@@ -99,6 +109,7 @@ type MarketServiceHandler interface {
 	UnfollowStock(context.Context, *v1.UnfollowStockRequest) (*v1.Watchlist, error)
 	RefreshQuotes(context.Context, *v1.RefreshQuotesRequest) (*v1.Watchlist, error)
 	PullMinutes(context.Context, *v1.PullMinutesRequest) (*v1.PullMinutesResponse, error)
+	GetKLines(context.Context, *v1.GetKLinesRequest) (*v1.GetKLinesResponse, error)
 }
 
 // RegisterMarketServiceHandler registers svc as the tradenest.market.v1.MarketService
@@ -111,6 +122,7 @@ func RegisterMarketServiceHandler(server *connect.Server, svc MarketServiceHandl
 		connect.Method{Spec: marketServiceUnfollowStockSpec(), Handler: adapter.unfollowStock},
 		connect.Method{Spec: marketServiceRefreshQuotesSpec(), Handler: adapter.refreshQuotes},
 		connect.Method{Spec: marketServicePullMinutesSpec(), Handler: adapter.pullMinutes},
+		connect.Method{Spec: marketServiceGetKLinesSpec(), Handler: adapter.getKLines},
 	)
 }
 
@@ -135,6 +147,10 @@ func (UnimplementedMarketServiceHandler) RefreshQuotes(context.Context, *v1.Refr
 
 func (UnimplementedMarketServiceHandler) PullMinutes(context.Context, *v1.PullMinutesRequest) (*v1.PullMinutesResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "tradenest.market.v1.MarketService.PullMinutes is not implemented")
+}
+
+func (UnimplementedMarketServiceHandler) GetKLines(context.Context, *v1.GetKLinesRequest) (*v1.GetKLinesResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "tradenest.market.v1.MarketService.GetKLines is not implemented")
 }
 
 type marketServiceClient struct {
@@ -176,6 +192,14 @@ func (c *marketServiceClient) RefreshQuotes(ctx context.Context, req *v1.Refresh
 func (c *marketServiceClient) PullMinutes(ctx context.Context, req *v1.PullMinutesRequest) (*v1.PullMinutesResponse, error) {
 	var res v1.PullMinutesResponse
 	if err := c.client.CallUnary(ctx, marketServicePullMinutesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *marketServiceClient) GetKLines(ctx context.Context, req *v1.GetKLinesRequest) (*v1.GetKLinesResponse, error) {
+	var res v1.GetKLinesResponse
+	if err := c.client.CallUnary(ctx, marketServiceGetKLinesSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -237,6 +261,18 @@ func (h marketServiceHandler) pullMinutes(ctx context.Context, _ connect.Spec, s
 		return err
 	}
 	res, err := h.svc.PullMinutes(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h marketServiceHandler) getKLines(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetKLinesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetKLines(ctx, &req)
 	if err != nil {
 		return err
 	}

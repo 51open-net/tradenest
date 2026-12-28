@@ -186,6 +186,36 @@ func (mr *MockMinuteKLineDAOMockRecorder) LastMinute(ctx, symbol interface{}) *g
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "LastMinute", reflect.TypeOf((*MockMinuteKLineDAO)(nil).LastMinute), ctx, symbol)
 }
 
+// MinuteHours mocks base method.
+func (m *MockMinuteKLineDAO) MinuteHours(ctx context.Context, symbol string, since time.Time) ([]time.Time, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "MinuteHours", ctx, symbol, since)
+	ret0, _ := ret[0].([]time.Time)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// MinuteHours indicates an expected call of MinuteHours.
+func (mr *MockMinuteKLineDAOMockRecorder) MinuteHours(ctx, symbol, since interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "MinuteHours", reflect.TypeOf((*MockMinuteKLineDAO)(nil).MinuteHours), ctx, symbol, since)
+}
+
+// MinuteSymbols mocks base method.
+func (m *MockMinuteKLineDAO) MinuteSymbols(ctx context.Context) ([]string, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "MinuteSymbols", ctx)
+	ret0, _ := ret[0].([]string)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// MinuteSymbols indicates an expected call of MinuteSymbols.
+func (mr *MockMinuteKLineDAOMockRecorder) MinuteSymbols(ctx interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "MinuteSymbols", reflect.TypeOf((*MockMinuteKLineDAO)(nil).MinuteSymbols), ctx)
+}
+
 // SaveMinutes mocks base method.
 func (m *MockMinuteKLineDAO) SaveMinutes(ctx context.Context, rows []model.MinuteKLine) error {
 	m.ctrl.T.Helper()
@@ -198,6 +228,116 @@ func (m *MockMinuteKLineDAO) SaveMinutes(ctx context.Context, rows []model.Minut
 func (mr *MockMinuteKLineDAOMockRecorder) SaveMinutes(ctx, rows interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SaveMinutes", reflect.TypeOf((*MockMinuteKLineDAO)(nil).SaveMinutes), ctx, rows)
+}
+
+// WithKLines mocks base method.
+func (m *MockMinuteKLineDAO) WithKLines(ctx context.Context, write bool, fn func(KLineTx) error) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "WithKLines", ctx, write, fn)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// WithKLines indicates an expected call of WithKLines.
+func (mr *MockMinuteKLineDAOMockRecorder) WithKLines(ctx, write, fn interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "WithKLines", reflect.TypeOf((*MockMinuteKLineDAO)(nil).WithKLines), ctx, write, fn)
+}
+
+// MockKLineTx is a mock of KLineTx interface.
+type MockKLineTx struct {
+	ctrl     *gomock.Controller
+	recorder *MockKLineTxMockRecorder
+}
+
+// MockKLineTxMockRecorder is the mock recorder for MockKLineTx.
+type MockKLineTxMockRecorder struct {
+	mock *MockKLineTx
+}
+
+// NewMockKLineTx creates a new mock instance.
+func NewMockKLineTx(ctrl *gomock.Controller) *MockKLineTx {
+	mock := &MockKLineTx{ctrl: ctrl}
+	mock.recorder = &MockKLineTxMockRecorder{mock}
+	return mock
+}
+
+// EXPECT returns an object that allows the caller to indicate expected use.
+func (m *MockKLineTx) EXPECT() *MockKLineTxMockRecorder {
+	return m.recorder
+}
+
+// Day mocks base method.
+func (m *MockKLineTx) Day(day TradingDay) (*model.DayKLine, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "Day", day)
+	ret0, _ := ret[0].(*model.DayKLine)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// Day indicates an expected call of Day.
+func (mr *MockKLineTxMockRecorder) Day(day interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Day", reflect.TypeOf((*MockKLineTx)(nil).Day), day)
+}
+
+// Hours mocks base method.
+func (m *MockKLineTx) Hours(day TradingDay) ([]model.HourKLine, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "Hours", day)
+	ret0, _ := ret[0].([]model.HourKLine)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// Hours indicates an expected call of Hours.
+func (mr *MockKLineTxMockRecorder) Hours(day interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Hours", reflect.TypeOf((*MockKLineTx)(nil).Hours), day)
+}
+
+// Minutes mocks base method.
+func (m *MockKLineTx) Minutes(symbol string, start, end time.Time) ([]model.MinuteKLine, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "Minutes", symbol, start, end)
+	ret0, _ := ret[0].([]model.MinuteKLine)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// Minutes indicates an expected call of Minutes.
+func (mr *MockKLineTxMockRecorder) Minutes(symbol, start, end interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Minutes", reflect.TypeOf((*MockKLineTx)(nil).Minutes), symbol, start, end)
+}
+
+// SaveDay mocks base method.
+func (m *MockKLineTx) SaveDay(arg0 *model.DayKLine) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "SaveDay", arg0)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// SaveDay indicates an expected call of SaveDay.
+func (mr *MockKLineTxMockRecorder) SaveDay(arg0 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SaveDay", reflect.TypeOf((*MockKLineTx)(nil).SaveDay), arg0)
+}
+
+// SaveHours mocks base method.
+func (m *MockKLineTx) SaveHours(arg0 []model.HourKLine) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "SaveHours", arg0)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// SaveHours indicates an expected call of SaveHours.
+func (mr *MockKLineTxMockRecorder) SaveHours(arg0 interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SaveHours", reflect.TypeOf((*MockKLineTx)(nil).SaveHours), arg0)
 }
 
 // MockHourKLineDAO is a mock of HourKLineDAO interface.

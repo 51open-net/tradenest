@@ -55,6 +55,44 @@ func (s *MarketService) RefreshQuotes(ctx context.Context, _ *marketv1.RefreshQu
 	return s.watchlist(ctx, id, failed, err)
 }
 
+func (s *MarketService) GetKLines(ctx context.Context, req *marketv1.GetKLinesRequest) (*marketv1.GetKLinesResponse, error) {
+	id, err := currentUserID(ctx, s.users)
+	if err != nil {
+		return nil, err
+	}
+	lines, err := s.market.GetKLines(ctx, id, req.GetSymbol(), req.GetDate())
+	switch {
+	case errors.Is(err, market.ErrSymbol):
+		return nil, connect.NewError(connect.CodeInvalidArgument, "请选择已关注的股票")
+	case errors.Is(err, market.ErrRange):
+		return nil, connect.NewError(connect.CodeInvalidArgument, "请按 YYYY-MM-DD 填写交易所当地日期，不能选择未来日期")
+	case err != nil:
+		return nil, connect.NewError(connect.CodeInternal, "无法查询 K 线")
+	}
+	out := &marketv1.GetKLinesResponse{}
+	for _, h := range lines.Hours {
+		out.Hours = append(out.Hours, klineMessage(model.MinuteKLine(h)))
+	}
+	if lines.Day != nil {
+		out.Day = klineMessage(model.MinuteKLine(*lines.Day))
+	}
+	return out, nil
+}
+
+func klineMessage(row model.MinuteKLine) *marketv1.KLine {
+	line := &marketv1.KLine{OpenTime: row.OpenTime.UTC().Format(time.RFC3339), Close: row.Close, Volume: row.Volume, Source: row.Source, Provisional: row.ID == 0}
+	if row.Open != nil {
+		line.Open = *row.Open
+	}
+	if row.High != nil {
+		line.High = *row.High
+	}
+	if row.Low != nil {
+		line.Low = *row.Low
+	}
+	return line
+}
+
 func (s *MarketService) PullMinutes(ctx context.Context, req *marketv1.PullMinutesRequest) (*marketv1.PullMinutesResponse, error) {
 	id, err := currentUserID(ctx, s.users)
 	if err != nil {

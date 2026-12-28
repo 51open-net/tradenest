@@ -15,11 +15,12 @@ import (
 
 type minuteKLineDAO struct {
 	*db.BaseDAO[model.MinuteKLine, model.KLineFilter]
+	conn       *gorm.DB
 	aggregator market.KLineAggregator
 }
 
 func NewMinuteKLineDao(conn *gorm.DB, aggregator market.KLineAggregator) market.MinuteKLineDAO {
-	return &minuteKLineDAO{BaseDAO: db.NewBaseDAO[model.MinuteKLine, model.KLineFilter](conn), aggregator: aggregator}
+	return &minuteKLineDAO{BaseDAO: db.NewBaseDAO[model.MinuteKLine, model.KLineFilter](conn), conn: conn, aggregator: aggregator}
 }
 
 func (d *minuteKLineDAO) LastMinute(ctx context.Context, symbol string) (time.Time, error) {
@@ -38,46 +39,88 @@ func (d *minuteKLineDAO) SaveMinutes(ctx context.Context, rows []model.MinuteKLi
 		if err := saveMinutes(ctx, tx, rows); err != nil {
 			return err
 		}
-		seen := make(map[market.TradingDay]bool)
-		for _, row := range rows {
-			day := d.aggregator.TradingDay(row)
-			if !seen[day] {
-				if err := updateAggregates(tx, day, d.aggregator); err != nil {
-					return err
-				}
-				seen[day] = true
-			}
-		}
-		return nil
+		return d.aggregator.Update(klineTx{tx, true}, rows)
 	})
 }
 
-// Read back the locked rows so corrections and partial pulls include minutes
-// retained by the upsert, then persist both aggregates in the same transaction.
-func updateAggregates(tx *gorm.DB, day market.TradingDay, aggregator market.KLineAggregator) error {
-	var minutes []model.MinuteKLine
-	err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).
-		Where("symbol = ? AND open_time >= ? AND open_time < ?", day.Symbol, day.Start.Format(time.DateTime), day.End.Format(time.DateTime)).
-		Order("open_time").Find(&minutes).Error
-	if err != nil {
-		return fmt.Errorf("load minutes for %s: %w", day.Symbol, err)
+type klineTx struct {
+	tx    *gorm.DB
+	write bool
+}
+
+func (d *minuteKLineDAO) WithKLines(ctx context.Context, write bool, fn func(market.KLineTx) error) error {
+	return d.Transaction(ctx, func(tx *gorm.DB) error { return fn(klineTx{tx, write}) })
+}
+
+func (d *minuteKLineDAO) MinuteSymbols(ctx context.Context) ([]string, error) {
+	var symbols []string
+	err := d.conn.WithContext(ctx).Model(&model.MinuteKLine{}).Distinct("symbol").Pluck("symbol", &symbols).Error
+	return symbols, err
+}
+
+// SUBSTR operates on UTC DATETIME text in both MySQL and SQLite.
+func (d *minuteKLineDAO) MinuteHours(ctx context.Context, symbol string, since time.Time) ([]time.Time, error) {
+	q := d.conn.WithContext(ctx).Model(&model.MinuteKLine{}).Where("symbol = ?", symbol)
+	if !since.IsZero() {
+		q = q.Where("open_time >= ?", since.UTC().Format(time.DateTime))
 	}
-	hours, daily, err := aggregator.Aggregate(day, minutes)
-	if err != nil {
-		return err
+	var keys []string
+	if err := q.Select("DISTINCT SUBSTR(open_time, 1, 13) AS hour_key").Order("hour_key").Scan(&keys).Error; err != nil {
+		return nil, err
 	}
-	upsert := clause.OnConflict{
+	hours := make([]time.Time, len(keys))
+	for i, key := range keys {
+		at, err := time.Parse("2006-01-02 15", key)
+		if err != nil {
+			return nil, fmt.Errorf("parse minute hour: %w", err)
+		}
+		hours[i] = at
+	}
+	return hours, nil
+}
+
+func (t klineTx) query(symbol string, start, end time.Time) *gorm.DB {
+	q := t.tx.Where("symbol = ? AND open_time >= ? AND open_time < ?", symbol, start.UTC().Format(time.DateTime), end.UTC().Format(time.DateTime)).Order("open_time")
+	if t.write {
+		q = q.Clauses(clause.Locking{Strength: "UPDATE"})
+	}
+	return q
+}
+
+func (t klineTx) Minutes(symbol string, start, end time.Time) ([]model.MinuteKLine, error) {
+	var rows []model.MinuteKLine
+	err := t.query(symbol, start, end).Find(&rows).Error
+	return rows, err
+}
+
+func (t klineTx) Hours(day market.TradingDay) ([]model.HourKLine, error) {
+	var rows []model.HourKLine
+	err := t.query(day.Symbol, day.Start, day.End).Find(&rows).Error
+	return rows, err
+}
+
+func (t klineTx) Day(day market.TradingDay) (*model.DayKLine, error) {
+	var rows []model.DayKLine
+	err := t.query(day.Symbol, day.Start, day.End).Limit(1).Find(&rows).Error
+	if err != nil || len(rows) == 0 {
+		return nil, err
+	}
+	return &rows[0], nil
+}
+
+func aggregateUpsert() db.Option {
+	return db.WithClauses(clause.OnConflict{
 		Columns:   []clause.Column{{Name: "symbol"}, {Name: "open_time"}},
 		DoUpdates: clause.AssignmentColumns([]string{"open", "high", "low", "close", "volume", "source"}),
-	}
-	ctx := tx.Statement.Context
-	if err := NewHourKLineDao(tx).CreateInBatches(ctx, hours, 100, db.WithClauses(upsert)); err != nil {
-		return fmt.Errorf("save hourly K lines for %s: %w", day.Symbol, err)
-	}
-	if err := NewDayKLineDao(tx).Create(ctx, &daily, db.WithClauses(upsert)); err != nil {
-		return fmt.Errorf("save daily K line for %s: %w", day.Symbol, err)
-	}
-	return nil
+	})
+}
+
+func (t klineTx) SaveHours(rows []model.HourKLine) error {
+	return NewHourKLineDao(t.tx).CreateInBatches(t.tx.Statement.Context, rows, 100, aggregateUpsert())
+}
+
+func (t klineTx) SaveDay(row *model.DayKLine) error {
+	return NewDayKLineDao(t.tx).Create(t.tx.Statement.Context, row, aggregateUpsert())
 }
 
 func saveMinutes(ctx context.Context, tx *gorm.DB, rows []model.MinuteKLine) error {

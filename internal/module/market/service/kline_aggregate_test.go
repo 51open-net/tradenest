@@ -73,7 +73,7 @@ func TestKLineAggregationRollback(t *testing.T) {
 	if err := db.Exec("CREATE TRIGGER reject_day BEFORE INSERT ON market_kline_day BEGIN SELECT RAISE(ABORT, 'rejected'); END").Error; err != nil {
 		t.Fatal(err)
 	}
-	row := model.MinuteKLine{Symbol: "SH.600519", Source: "tencent", OpenTime: time.Now().UTC().Truncate(time.Minute), Close: "100"}
+	row := model.MinuteKLine{Symbol: "SH.600519", Source: "tencent", OpenTime: time.Date(2025, 1, 6, 10, 0, 0, 0, beijing), Close: "100"}
 	if err := s.minutes.SaveMinutes(t.Context(), []model.MinuteKLine{row}); err == nil {
 		t.Fatal("expected rejected daily insert")
 	}

@@ -26,6 +26,7 @@ type App struct {
 	server      *server.Group
 	injector    do.Injector
 	syncMinutes func(context.Context)
+	syncKLines  func(context.Context)
 }
 
 func New(cfg config.Config, _ BuildInfo, logger *slog.Logger) (app *App, err error) {
@@ -58,8 +59,9 @@ func New(cfg config.Config, _ BuildInfo, logger *slog.Logger) (app *App, err err
 			{Name: "admin", Addr: cfg.Admin.Addr(), Handler: handler},
 		}, cfg.Server.ShutdownTimeout, logger),
 	}
+	markets := do.MustInvoke[market.Service](injector)
+	app.syncKLines = func(ctx context.Context) { markets.RunKLineSync(ctx, logger) }
 	if cfg.Market.MinuteSync {
-		markets := do.MustInvoke[market.Service](injector)
 		app.syncMinutes = func(ctx context.Context) { markets.RunMinuteSync(ctx, logger) }
 	}
 	return
@@ -68,6 +70,9 @@ func New(cfg config.Config, _ BuildInfo, logger *slog.Logger) (app *App, err err
 func (a *App) Run(ctx context.Context) error {
 	workerCtx, cancel := context.WithCancel(ctx)
 	var workers sync.WaitGroup
+	if a.syncKLines != nil {
+		workers.Go(func() { a.syncKLines(workerCtx) })
+	}
 	if a.syncMinutes != nil {
 		workers.Go(func() { a.syncMinutes(workerCtx) })
 	}

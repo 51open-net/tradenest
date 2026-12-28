@@ -37,34 +37,18 @@ func (m *MockKLineAggregator) EXPECT() *MockKLineAggregatorMockRecorder {
 	return m.recorder
 }
 
-// Aggregate mocks base method.
-func (m *MockKLineAggregator) Aggregate(arg0 TradingDay, arg1 []model.MinuteKLine) ([]model.HourKLine, model.DayKLine, error) {
+// Update mocks base method.
+func (m *MockKLineAggregator) Update(arg0 KLineTx, arg1 []model.MinuteKLine) error {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "Aggregate", arg0, arg1)
-	ret0, _ := ret[0].([]model.HourKLine)
-	ret1, _ := ret[1].(model.DayKLine)
-	ret2, _ := ret[2].(error)
-	return ret0, ret1, ret2
-}
-
-// Aggregate indicates an expected call of Aggregate.
-func (mr *MockKLineAggregatorMockRecorder) Aggregate(arg0, arg1 interface{}) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Aggregate", reflect.TypeOf((*MockKLineAggregator)(nil).Aggregate), arg0, arg1)
-}
-
-// TradingDay mocks base method.
-func (m *MockKLineAggregator) TradingDay(arg0 model.MinuteKLine) TradingDay {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "TradingDay", arg0)
-	ret0, _ := ret[0].(TradingDay)
+	ret := m.ctrl.Call(m, "Update", arg0, arg1)
+	ret0, _ := ret[0].(error)
 	return ret0
 }
 
-// TradingDay indicates an expected call of TradingDay.
-func (mr *MockKLineAggregatorMockRecorder) TradingDay(arg0 interface{}) *gomock.Call {
+// Update indicates an expected call of Update.
+func (mr *MockKLineAggregatorMockRecorder) Update(arg0, arg1 interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "TradingDay", reflect.TypeOf((*MockKLineAggregator)(nil).TradingDay), arg0)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Update", reflect.TypeOf((*MockKLineAggregator)(nil).Update), arg0, arg1)
 }
 
 // MockService is a mock of Service interface.
@@ -102,6 +86,21 @@ func (m *MockService) Follow(ctx context.Context, userID int64, input string) er
 func (mr *MockServiceMockRecorder) Follow(ctx, userID, input interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Follow", reflect.TypeOf((*MockService)(nil).Follow), ctx, userID, input)
+}
+
+// GetKLines mocks base method.
+func (m *MockService) GetKLines(ctx context.Context, userID int64, symbol, date string) (KLines, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetKLines", ctx, userID, symbol, date)
+	ret0, _ := ret[0].(KLines)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetKLines indicates an expected call of GetKLines.
+func (mr *MockServiceMockRecorder) GetKLines(ctx, userID, symbol, date interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetKLines", reflect.TypeOf((*MockService)(nil).GetKLines), ctx, userID, symbol, date)
 }
 
 // List mocks base method.
@@ -147,6 +146,18 @@ func (m *MockService) Refresh(ctx context.Context, userID int64) ([]string, erro
 func (mr *MockServiceMockRecorder) Refresh(ctx, userID interface{}) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Refresh", reflect.TypeOf((*MockService)(nil).Refresh), ctx, userID)
+}
+
+// RunKLineSync mocks base method.
+func (m *MockService) RunKLineSync(ctx context.Context, logger *slog.Logger) {
+	m.ctrl.T.Helper()
+	m.ctrl.Call(m, "RunKLineSync", ctx, logger)
+}
+
+// RunKLineSync indicates an expected call of RunKLineSync.
+func (mr *MockServiceMockRecorder) RunKLineSync(ctx, logger interface{}) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RunKLineSync", reflect.TypeOf((*MockService)(nil).RunKLineSync), ctx, logger)
 }
 
 // RunMinuteSync mocks base method.

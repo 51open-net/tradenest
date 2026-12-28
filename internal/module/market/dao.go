@@ -25,6 +25,18 @@ type QuoteDAO interface {
 type MinuteKLineDAO interface {
 	LastMinute(ctx context.Context, symbol string) (time.Time, error)
 	SaveMinutes(ctx context.Context, rows []model.MinuteKLine) error
+	WithKLines(ctx context.Context, write bool, fn func(KLineTx) error) error
+	MinuteSymbols(ctx context.Context) ([]string, error)
+	MinuteHours(ctx context.Context, symbol string, since time.Time) ([]time.Time, error)
+}
+
+// KLineTx scopes ordered reads and aggregate writes to one database transaction.
+type KLineTx interface {
+	Minutes(symbol string, start, end time.Time) ([]model.MinuteKLine, error)
+	Hours(day TradingDay) ([]model.HourKLine, error)
+	Day(day TradingDay) (*model.DayKLine, error)
+	SaveHours([]model.HourKLine) error
+	SaveDay(*model.DayKLine) error
 }
 
 type HourKLineDAO interface {

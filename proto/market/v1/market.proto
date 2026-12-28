@@ -10,6 +10,29 @@ service MarketService {
   rpc UnfollowStock(UnfollowStockRequest) returns (Watchlist);
   rpc RefreshQuotes(RefreshQuotesRequest) returns (Watchlist);
   rpc PullMinutes(PullMinutesRequest) returns (PullMinutesResponse);
+  rpc GetKLines(GetKLinesRequest) returns (GetKLinesResponse);
+}
+
+message GetKLinesRequest {
+  string symbol = 1;
+  // Exchange-local YYYY-MM-DD. Empty selects today at the exchange.
+  string date = 2;
+}
+
+message GetKLinesResponse {
+  repeated KLine hours = 1;
+  KLine day = 2;
+}
+
+message KLine {
+  string open_time = 1;
+  string open = 2;
+  string high = 3;
+  string low = 4;
+  string close = 5;
+  int64 volume = 6;
+  string source = 7;
+  bool provisional = 8;
 }
 
 message PullMinutesRequest {
